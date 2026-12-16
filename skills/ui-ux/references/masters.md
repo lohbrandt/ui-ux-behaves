@@ -54,7 +54,7 @@ Name the number in findings ("H5"). Cases are generic building blocks; map them 
 |---|---|---|---|---|
 | H1 | Visibility of system status | Is it obvious at once whether it is loading, saved or failed? | Save-status line with live region, skeleton while loading | `ui-ux-passive`, `ui-ux-chart` (as-of time), walkthrough Q4 |
 | H2 | Match between system and real world | Are the words the users' own, in the order of their paper work? | Domain terms in labels, verb + noun on buttons, no internal names | Entry skill "Language", `ui-ux-form`, `ui-ux-chart`, walkthrough Q1/Q3 |
-| H3 | User control and freedom | Is there a clear exit, and can what was done be taken back? | Leave guard for unsaved changes, Escape and Cancel in dialogs, undo or trash | `ui-ux-active`, `ui-ux-dialog`, `ui-ux-tabs` |
+| H3 | User control and freedom | Is there a clear exit, and can what was done be taken back? | Leave guard for unsaved changes, Escape and Cancel in dialogs, undo or trash, media pauses while writing | `ui-ux-active`, `ui-ux-dialog`, `ui-ux-tabs`, `ui-ux-form` (`media.pauseOnInput`) |
 | H4 | **Consistency and standards** | Does the same look the same, sit in the same place and follow convention? | Design-system components and tokens only, stable frame (below), audit ratchet in the gate | Design-system mapping, `ui-ux-tabs`, `/ui-ux-behaves:audit`, walkthrough Q3 |
 | H5 | Error prevention | Can the costly error not happen at all, or is the consequence known beforehand? | Constraints, pickers instead of free text, confirmation naming object and consequence | `ui-ux-form`, `ui-ux-date`, `ui-ux-active`, `ui-ux-dialog` |
 | H6 | Recognition rather than recall | Is everything needed visible without remembering it? | Visible filters, combo box, help link in context | `ui-ux-table`, `ui-ux-form`, `ui-ux-date`, `ui-ux-tabs`, walkthrough Q2 |
@@ -110,6 +110,10 @@ at the place of the action, not a sound.
   looks elsewhere: a reminder that is due, a message that arrived.
 - **Mind the room.** In counselling and other confidential settings a sound tells everyone at the
   desk that something happened. Silence is the safe default.
+- **Quiet while writing, by default.** Media that plays by itself pauses as soon as a text field gets
+  focus and starts again only when the person presses play (`media.pauseOnInput`). Picture and
+  sound that keep running split attention and put pressure on the person writing, on the go even
+  more. Whoever wants to keep watching switches "Keep playing while I write" on; a default, not a ban.
 - **Screen readers already speak.** Live regions (`role="status"`) are the audible feedback for
   those who need it; do not add a second sound on top.
 

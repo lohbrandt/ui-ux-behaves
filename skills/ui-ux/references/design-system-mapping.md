@@ -45,6 +45,7 @@ changing the rules.
 | `form.submitFailed` | | |
 | `form.errorSummary` | | |
 | `form.autosave` | | |
+| `media.pauseOnInput` | | |
 | `date.single` | | |
 | `date.dateTime` | | |
 | `date.range` | | |

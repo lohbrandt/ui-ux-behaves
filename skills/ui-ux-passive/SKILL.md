@@ -71,6 +71,9 @@ hints and suggestions. Status, errors and locks belong to neither; they stay at 
 - Realtime update that overwrites input.
 - "Hide" hidden in a "…" menu, or a dismissed hint that comes back after reload.
 - A toast per incoming notification; a modal reminder on every page load.
+- Video, sound, stories or carousels that keep playing by default while the person writes; they
+  pause as soon as a text field gets focus, unless the person chose otherwise (`media.pauseOnInput`,
+  `ui-ux-form`).
 
 ## Checklist
 

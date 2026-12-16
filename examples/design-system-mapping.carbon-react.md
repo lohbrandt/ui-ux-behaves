@@ -45,6 +45,7 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | `form.submitFailed` | `InlineNotification kind="error"` above the buttons + "Try again" | Input stays |
 | `form.errorSummary` | `InlineNotification kind="error"` at the top with a list of `Link`s to the field ids; focus moves there | |
 | `form.autosave` | Debounced save + `InlineLoading` status ("Saved 10:42") | |
+| `media.pauseOnInput` | `onFocus` of the text field calls `pause()` on every playing `<video>`/`<audio>` and stops auto-advance; no Carbon component | Never call `play()` on blur or submit |
 | `date.single` | `DatePicker datePickerType="simple"` (known date) or `"single"` (with calendar) | flatpickr reads only the set format; tolerant parsing (`5.3.80`) needs `parseDate` |
 | `date.dateTime` | `DatePicker` + `TimePicker` | |
 | `date.range` | `DatePicker datePickerType="range"` (one picker, two `DatePickerInput`) | |

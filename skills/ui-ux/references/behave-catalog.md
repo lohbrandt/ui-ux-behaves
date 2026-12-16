@@ -51,6 +51,7 @@ dismissed; dismissed hints go to `hint.collect` (context of the page), notificat
 | `form.submitFailed` | recovery | error | on-submit | ui-ux-form |
 | `form.errorSummary` | outcome | error | on-submit | ui-ux-form |
 | `form.autosave` | processing | progress | timed | ui-ux-form |
+| `media.pauseOnInput` | interact | — | on-focus | ui-ux-form |
 | `date.single` | interact | — | on-input | ui-ux-date |
 | `date.dateTime` | interact | — | on-input | ui-ux-date |
 | `date.range` | interact | — | on-input | ui-ux-date |
