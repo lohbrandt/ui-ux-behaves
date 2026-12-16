@@ -1,0 +1,5 @@
+participant,task,variant,success,time_seconds,errors,sus
+P01,create-appointment,with,1,74,0,
+P01,create-appointment,without,0,131,2,
+P01,,with,,,,82.5
+P01,,without,,,,60

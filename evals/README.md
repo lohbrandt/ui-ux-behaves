@@ -1,0 +1,180 @@
+# Evaluation scheme
+
+How good are the UI/UX Behaves skills, measured rather than felt? This scheme treats each skill
+like a component under test: a fixed catalogue of eval cases, a run **with** and **without** the
+plugin, and a scorecard with thresholds. It answers six questions:
+
+| Question | Dimension |
+|---|---|
+| Does the skill make answers better? | 1 Functionality |
+| Does it load when it should, and only then? | 2 Triggering |
+| How much of the suite is tested? | 3 Breadth |
+| How hard and how reliable are the tests? | 4 Depth |
+| Do screens built with it work better for people? | 5 Application |
+| What does it cost? | 6 Cost |
+
+Run it with `claude plugin eval` and `tools/scorecard.py` (section "Running").
+
+## Research basis
+
+| Source | What this scheme takes from it |
+|---|---|
+| SkillsBench (Li et al., 2026; authors from Stanford, UC Berkeley, CMU, Columbia, Duke, Oxford, UT Austin and others; [arXiv 2602.12670](https://arxiv.org/abs/2602.12670), tasks and skills on [GitHub](https://github.com/benchflow-ai/skillsbench)) | Paired runs with and without skills; pass rate, **skill lift** Δ and **normalized gain** g reported together; 5 runs per task; negative-lift tasks are a finding, not noise (16 of 84 tasks); focused skills beat exhaustive ones (“comprehensive” skills: −2.9 pp); self-written skills give no gain, so cases are written by people |
+| Evaluating Skills, Not Just Agents (NVIDIA, 2026; [arXiv 2608.20614](https://arxiv.org/abs/2608.20614)) | Skill lift as the main signal; static quality scores barely predict live lift (ρ ≈ 0), so file checks are hygiene, not quality; lift shrinks as the base model gets stronger, so re-measure the baseline on every model change; many visible skills make routing worse, so triggering is measured on its own |
+| From Anatomy to Smells: SKILL.md (2026; [arXiv 2607.01456](https://arxiv.org/abs/2607.01456)) | 99 % of real SKILL.md files have at least one authoring smell; static lint is useful but not a score |
+| Agreement Without Alignment (2026; [arXiv 2610.13303](https://arxiv.org/abs/2610.13303)) | Sharpening a rubric raises agreement between LLM judges but not with human experts; a small set of human labels decides. Hence grader agreement is measured against a second, independent grader, preferably a person |
+| HELM (Liang et al., Stanford CRFM, 2022; [arXiv 2211.09110](https://arxiv.org/abs/2211.09110)) | Holistic evaluation: several metrics side by side (accuracy, robustness, efficiency …) and a scenario × metric grid instead of one number |
+| Hake (1998), normalized gain | g = (post − pre) / (1 − pre) |
+| Landis & Koch (1977) | κ ≥ 0.61 reads as “substantial” agreement |
+| Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) | Evaluation-driven development with a no-skill baseline; SKILL.md body under 500 lines; description at most 1,024 characters |
+| MeasuringU, [10 benchmarks for UX metrics](https://measuringu.com/?p=138) | Average task completion 78 % (over 1,100 tasks); average SUS 68 (500 datasets) |
+| ISO 9241-11; Brooke (1996), SUS | Usability as effectiveness, efficiency and satisfaction; the System Usability Scale |
+
+## Terms
+
+- **Case**: one directory `evals/<case>/` with `prompt.md` (a realistic request) and `graders/`.
+- **Run**: one agent attempt at a case. The CLI runs each case 3 times by default; use `--runs 5`
+  like SkillsBench.
+- **Arm**: `with` (plugin loaded) or the no-plugin baseline arm, both from one
+  `claude plugin eval` call with `--ablation with-without` (the default for a plugin path).
+- **Pass**: the run's scored graders pass (here the `criteria.md` rubric, an LLM judge).
+- **Trigger grader**: `graders/skill.md`, a `tool_used: Skill` check. Under ablation the CLI marks
+  it *with-only*: it reports whether the skill fired and is left out of the score. That is exactly
+  what the triggering metrics need.
+- **`evals/scorecard.json`**: one entry per case: whether a skill should fire (`expect`), which
+  sub-skill (`skill`), which behave keys it tests (`keys`), its kind (`core`, `edge`, `negative`,
+  `near-miss`) and the contexts it covers (`contexts`). The prompt frontmatter cannot hold these
+  fields, so they live here. The same file holds the thresholds and which of them are gates.
+
+## 1 Functionality
+
+| Metric | Formula | Data | Threshold |
+|---|---|---|---|
+| Pass rate with | P_with = passed runs / runs, `with` arm, positive cases | `arms.with[].passed` | ≥ 80 % |
+| Pass rate without | P_without, same for the baseline arm | baseline arm | report only |
+| **Skill lift** (gate) | Δ = P_with − P_without, per case, then the mean over cases | both arms | suite mean ≥ +15 pp |
+| Worst case lift (gate) | min over cases of Δ | both arms | ≥ −20 pp |
+| Normalized gain | g = Δ / (1 − P_without); undefined when P_without = 1 | both arms | report only |
+
+Read Δ and g together: 90 → 95 % and 10 → 55 % both give g = 0.5. The suite threshold of +15 pp
+follows the average SkillsBench lift for curated skills (+16.6 pp). The worst-case threshold allows
+one unlucky run out of five; a case that stays below it is a finding: the skill gives conflicting or
+superfluous guidance for that request, or the model already knows it (then the case or the rule can
+go). Intervals: Wilson for pass rates, normal approximation for Δ (runs pooled).
+
+## 2 Triggering
+
+| Metric | Formula | Data | Threshold |
+|---|---|---|---|
+| **Recall** (gate) | runs where the expected sub-skill fired / runs of positive cases | trigger grader, `with` arm | ≥ 90 % |
+| **False trigger rate** (gate) | runs where any `ui-ux*` skill fired / runs of negative cases | trigger grader of `neg-*` cases | ≤ 10 % |
+| Precision | TP / (TP + FP) | both | report only (depends on the case mix) |
+
+Each positive case's trigger grader names one sub-skill (`ui-ux-passive` …), so recall here already
+counts routing: the right sub-skill, not just any. Negative cases (`neg-*`) use `min: 0, max: 0` and
+match every `ui-ux*` skill. `neg-css-grid` is a near miss: front-end, but not about states of a
+screen. Tighten the false trigger rate to 5 % once there are at least ten negative cases (50 runs);
+with three cases one stray run already moves it by 7 pp.
+
+## 3 Breadth
+
+| Metric | Formula | Data | Threshold |
+|---|---|---|---|
+| Behave-key coverage | keys with ≥ 1 positive case / keys in the catalogue | `scorecard.json` `keys` × `behave-catalog.md` | ≥ 50 % (goal 80 %) |
+| Sub-skill coverage | sub-skills with ≥ 1 positive case / sub-skills in the catalogue | `scorecard.json` `skill` | 100 % |
+| Context coverage | contexts with ≥ 1 case / listed contexts | `scorecard.json` `contexts` | ≥ 70 % |
+
+Contexts are the situations the rules promise to handle: `desktop`, `narrow`, `keyboard`,
+`screen-reader`, `reduced-motion`, `zoom`, `touch`. Today the suite tests 7 of 97 keys, all in
+`ui-ux-passive`; that is the first gap to close (see “Growing the catalogue”).
+
+## 4 Depth
+
+| Metric | Formula | Data | Threshold |
+|---|---|---|---|
+| Rubric points | numbered criteria in the case's `type: llm` graders | `graders/*.md` | ≥ 4 per case |
+| Edge-case share | cases of kind `edge` / positive cases | `scorecard.json` | ≥ 25 % |
+| **Grader agreement** (gate) | Cohen's κ between the LLM judge and a second, independent grader on the same runs | label sheet | κ ≥ 0.60 |
+
+An edge case tests a rule where it is easy to get wrong: reduced motion, screen reader, a status
+that must not be dismissible, a conflict, offline. The second grader is a person (preferred, see
+“Agreement Without Alignment”) or a stronger judge model filling the same sheet. Grade at least
+20 verdicts, drawn across cases. κ below 0.6 means the rubric is ambiguous: rewrite the criteria
+before trusting any lift number.
+
+## 5 Application
+
+The first four dimensions measure the *answer* (a spec, acceptance criteria, a review). This one
+measures the *screen* built from it, with people. Build a flow twice, with and without the plugin,
+and test both with 5 to 8 participants per variant (more for tight intervals).
+
+| Metric | Formula | Data | Threshold |
+|---|---|---|---|
+| Task success | successful attempts / attempts | sessions CSV | ≥ 78 % and above the `without` variant |
+| Time on task | median seconds, successful attempts only | sessions CSV | below the `without` variant |
+| Error rate | errors per attempt | sessions CSV | below the `without` variant |
+| SUS | mean System Usability Scale score (0–100) | sessions CSV | ≥ 68 (average), goal ≥ 80 |
+
+Template: `evals/usability/sessions.template.csv`, one row per attempt (`participant, task, variant,
+success, time_seconds, errors`) and one row per participant and variant with only `sus`.
+
+## 6 Cost
+
+| Metric | Formula | Data | Threshold |
+|---|---|---|---|
+| Extra cost per run | mean `costUsd` with − without | both arms | report only |
+| Extra time and turns | mean `durationSeconds` and `turns`, with − without | both arms | report only |
+| Cost per lift point | extra cost per run / (Δ in pp) | both arms | ≤ 0.05 USD (project choice) |
+| SKILL.md size | body lines, ≈ tokens (bytes / 4), description characters | `skills/*/SKILL.md` | ≤ 500 lines; description ≤ 1,024 chars |
+
+Size is hygiene: SkillsBench shows that exhaustive skills lose their lift, but a short file is not
+better by itself.
+
+## Gates
+
+`scorecard.json` lists the gates: suite lift, worst-case lift, recall, false trigger rate and grader
+agreement. `tools/scorecard.py --gate` exits with 1 when a measured gate fails (add `--strict` to
+also fail on an unmeasured gate). Breadth, depth, application and cost are reported and tracked, not
+gated, until the catalogue has grown.
+
+## Running
+
+The evals run on your machine with your Claude sign-in.
+
+```sh
+# 1. Positive cases, with and without the plugin, 5 runs each
+claude plugin eval . --runs 5 --json evals/results/positive.json
+
+# 2. Negative cases: no baseline needed
+claude plugin eval . --tag negative --ablation none --runs 5 --json evals/results/negative.json
+
+# 3. Scorecard
+python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
+  --out evals/results/scorecard.md --json evals/results/scorecard.json --gate
+
+# 4. Grader agreement: export, let a person fill `second_pass` (1 or 0), read it back
+python3 tools/scorecard.py evals/results/positive.json --export-labels evals/results/labels.csv
+python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
+  --labels evals/results/labels.csv
+
+# 5. Optional: usability sessions
+python3 tools/scorecard.py evals/results/positive.json --usability path/to/sessions.csv
+```
+
+Step 1 also runs the negative cases; that is harmless and only costs their baseline arm.
+`evals/results/` is ignored by git. Without result files the script still measures breadth, depth
+and size.
+
+Re-measure the baseline on every model change: lift is relative to what the model already knows,
+and it shrinks when the model gets better on its own.
+
+## Growing the catalogue
+
+1. One positive case per sub-skill first (sub-skill coverage 100 %), then the keys whose trap is
+   most costly (`action.danger`, `action.undo`, `form.dirtyGuard`, `field.invalid`, `status.conflict`,
+   `dialog.close` …).
+2. Every new behave key brings a case (the repository rule since 1.7.0) and an entry in
+   `scorecard.json` with its keys, kind and contexts. The script warns about cases without an entry.
+3. Per sub-skill at least one `edge` case and one near-miss negative.
+4. Rubrics: four to six numbered, observable criteria, each traceable to a rule in the skill; no
+   criterion that only restates the prompt.
