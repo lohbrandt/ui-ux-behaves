@@ -670,6 +670,18 @@
       "expect": "silent",
       "kind": "near-miss"
     },
+    "ai-suggestion": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "ai.suggestion"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
     "probe-status-save-gold": {
       "expect": "probe",
       "probe_of": "status-save",

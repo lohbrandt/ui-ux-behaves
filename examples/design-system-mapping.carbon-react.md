@@ -87,6 +87,7 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | `action.undo` | `ToastNotification` with `Button kind="ghost"` "Undo", `timeout` ≥ 10000 | Never `ActionableNotification` (moves focus) |
 | `action.deactivate` | Action "Deactivate" instead of "Delete", status as `Tag` | |
 | `action.failed` | `InlineNotification kind="error"` where the action was + "Try again" | |
+| `ai.suggestion` | `AILabel` (with `AILabelContent` naming the basis and the difference) as the field's `decorator`; after accepting, `revertActive` + `onRevertClick` restores the person's value; "Show AI suggestion" as `Button kind="ghost"` | Never write the suggestion into the field's `value` before the person accepts it |
 | `tab.selected` | `Tabs` + `TabList` + `TabPanels` | |
 | `tab.route` | Tabs bound to the URL (search parameter or route) | |
 | `tab.dirty` | Mark in the `Tab` with visually hidden text for screen readers | |

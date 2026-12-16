@@ -186,10 +186,29 @@ image descriptions, Mack et al. 2021 on alt-text authoring, Gernsbacher 2015 on 
 2024 on sounds in captions, Findlater et al. 2019 on visual and haptic feedback, Szpiro et al. 2016
 on low vision): `seeing-and-hearing.md`.
 
+## 9. People decide (AI suggestions)
+
+Where an AI suggests a decision that matters, the person forms their own view first and the
+suggestion follows, marked as AI, with its basis and the difference to the person's answer. The
+person accepts, edits or rejects it explicitly, can undo it, and can choose to see suggestions
+right away instead. Routine suggestions (autocomplete, tags) appear at once.
+
+Check question: if the AI is wrong, would the person notice before it counts, and could they have
+decided without it? Case: an expense tool that pre-fills "Approve" with "AI confidence 94 %" and
+puts "Accept all" as the primary button.
+
+Research (Harvard, Intelligent Interactive Systems group): Buçinca, Malaya and Gajos 2021,
+[cognitive forcing functions reduce over-reliance on AI](https://doi.org/10.1145/3449287);
+Buçinca, Swaroop, Paluch, Doshi-Velez and Gajos 2025,
+[contrastive explanations improve people's own decisions](https://doi.org/10.1145/3706598.3713229);
+Swaroop, Buçinca, Gajos and Doshi-Velez 2025,
+[support adapted to each person's over-reliance](https://doi.org/10.1145/3708359.3712128). Rule:
+`ai.suggestion` (`ui-ux-active`).
+
 ## During a review
 
 1. Look at the page once like a newcomer: what invites a click, and what is different afterwards?
-2. Go through the eight groups above and name findings with the term
+2. Go through the nine groups above and name findings with the term
    ("Mapping: toggle acts on another page"); in group 2 answer H1 to H10 one by one.
 3. Severity and fix as in the entry skill under "Depth of method".
 4. For a core or costly task, follow it step by step as well: `cognitive-walkthrough.md`.

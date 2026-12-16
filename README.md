@@ -34,6 +34,13 @@ captions; people check them. It rests on peer-reviewed accessibility research (T
 descriptions, alt-text authoring tools, captions, sound awareness for deaf and hard-of-hearing
 people, low-vision computer use), cited in `skills/ui-ux/references/seeing-and-hearing.md`.
 
+A ninth group keeps people in charge where an AI suggests a decision: for decisions that matter,
+the person forms their own view first and the suggestion follows, marked as AI, with its basis and
+the difference to the person's answer; accepting is explicit and undoable, and each person can
+choose to see suggestions right away. It rests on Harvard research on over-reliance on AI
+(cognitive forcing functions, contrastive explanations, adaptive support), cited in
+`skills/ui-ux/references/masters.md`.
+
 ## What it does and does not do
 
 - **Does:** Tell a design system which state to show, when.
@@ -64,7 +71,7 @@ mapping file rather than the rules. A filled-in mapping for IBM Carbon with Reac
 | `ui-ux-table` | Lists and tables: empty vs. no results, filters, selection, bulk and row actions |
 | `ui-ux-form` | Forms and fields: validation timing, errors, toggles, unsaved changes, autosave, media that pauses by default while people write, image descriptions and captions asked for where media is added |
 | `ui-ux-date` | Dates, times, ranges, presets, blocked days, time zones |
-| `ui-ux-active` | User actions: delete, send, confirm, undo, "Warn, but Recover" |
+| `ui-ux-active` | User actions: delete, send, confirm, undo, "Warn, but Recover", AI suggestions where people decide first |
 | `ui-ux-passive` | System feedback: loading, saving, dismissible hints and the page's hint collector, the notification bell, error messages that help, stale data, conflicts, offline, no signal by one sense alone, help without a phone call |
 | `ui-ux-tabs` | Tabs: when to use them, URL state, dirty and invalid tabs, overflow |
 | `ui-ux-dialog` | Modals and side panels: when a dialog is right, focus, nesting, closing |

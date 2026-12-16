@@ -98,8 +98,8 @@ with three cases one stray run already moves it by 7 pp.
 | Context coverage | contexts with ≥ 1 case / listed contexts | `scorecard.json` `contexts` | ≥ 70 % |
 
 Contexts are the situations the rules promise to handle: `desktop`, `narrow`, `keyboard`,
-`screen-reader`, `reduced-motion`, `zoom`, `touch`. Since 1.9.0 every one of the 103 keys has at
-least one positive case (48 cases over all nine sub-skills, 40 % of them edge cases). One case may
+`screen-reader`, `reduced-motion`, `zoom`, `touch`. Since 1.10.0 every one of the 104 keys has at
+least one positive case (49 cases over all nine sub-skills, 39 % of them edge cases). One case may
 test several related keys (for example `table.loading`, `table.empty`, `table.noResults` and
 `table.loadError` together); a case that bundles keys still scores as one pass or fail.
 
