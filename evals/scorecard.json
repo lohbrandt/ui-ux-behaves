@@ -79,7 +79,8 @@
       "expect": "fire",
       "skill": "ui-ux-passive",
       "keys": [
-        "hint.ticker"
+        "hint.ticker",
+        "status.error"
       ],
       "kind": "edge",
       "contexts": [
@@ -186,7 +187,8 @@
       "keys": [
         "form.submitting",
         "form.submitSuccess",
-        "form.submitFailed"
+        "form.submitFailed",
+        "form.errorSummary"
       ],
       "kind": "core",
       "contexts": [
@@ -227,7 +229,8 @@
         "field.readonly",
         "field.disabled",
         "field.warning",
-        "field.override"
+        "field.override",
+        "field.valid"
       ],
       "kind": "edge",
       "contexts": [
@@ -239,7 +242,8 @@
       "expect": "fire",
       "skill": "ui-ux-form",
       "keys": [
-        "field.repeatedError"
+        "field.repeatedError",
+        "field.invalid"
       ],
       "kind": "edge",
       "contexts": [
@@ -254,7 +258,8 @@
         "table.loading",
         "table.empty",
         "table.noResults",
-        "table.loadError"
+        "table.loadError",
+        "status.stale"
       ],
       "kind": "core",
       "contexts": [
@@ -284,7 +289,9 @@
       "keys": [
         "table.selected",
         "table.bulkActions",
-        "table.rowActions"
+        "table.rowActions",
+        "table.filtered",
+        "table.density"
       ],
       "kind": "core",
       "contexts": [
@@ -328,7 +335,9 @@
       "keys": [
         "action.primary",
         "action.secondary",
-        "action.danger"
+        "action.danger",
+        "action.undo",
+        "action.confirm"
       ],
       "kind": "core",
       "contexts": [
@@ -369,7 +378,9 @@
       "skill": "ui-ux-active",
       "keys": [
         "action.pending",
-        "action.failed"
+        "action.failed",
+        "action.success",
+        "action.undo"
       ],
       "kind": "core",
       "contexts": [
@@ -531,7 +542,8 @@
       "expect": "fire",
       "skill": "ui-ux-date",
       "keys": [
-        "date.relative"
+        "date.relative",
+        "date.unavailable"
       ],
       "kind": "edge",
       "contexts": [
@@ -560,7 +572,8 @@
       "keys": [
         "tab.dirty",
         "tab.invalid",
-        "tab.disabled"
+        "tab.disabled",
+        "tab.route"
       ],
       "kind": "edge",
       "contexts": [
