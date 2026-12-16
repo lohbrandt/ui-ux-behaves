@@ -18,7 +18,7 @@ skill and filled in). Switching design systems means a new mapping with the same
 | List, table | `ui-ux-table` |
 | Form, field, toggle | `ui-ux-form` |
 | Date, time, range | `ui-ux-date` |
-| User action, delete, send, permissions | `ui-ux-active` |
+| User action, delete, send, permissions, AI suggestions | `ui-ux-active` |
 | System feedback, loading, notification | `ui-ux-passive` |
 | Tabs | `ui-ux-tabs` |
 | Dialog, side panel | `ui-ux-dialog` |

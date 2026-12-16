@@ -2,8 +2,8 @@
 name: ui-ux-active
 description: User-triggered actions. Use when a button, action, or menu item is planned or
   reviewed—especially when data is deleted, overwritten, sent, submitted, or locked, or when
-  confirmation, undo, trash, warnings, or permissions are involved, or when "Are you sure?"
-  dialogs are flagged.
+  confirmation, undo, trash, warnings, or permissions are involved, when "Are you sure?"
+  dialogs are flagged, or when an AI suggests a decision or value that people accept or reject.
 ---
 
 # Actions (active) and "Warn, but Recover"
@@ -66,6 +66,46 @@ is easily undone.
 
 In detail (four strategies, mistakes, measuring): `references/warn-but-recover.md`.
 
+## AI suggestions
+
+| Key | Rule | Trap |
+|---|---|---|
+| `ai.suggestion` | **For decisions that matter, the person forms their own view first; the AI suggestion follows and explains where it differs.** Where a wrong acceptance costs money, rights, health or trust (approve or reject, an amount, a category with consequences, a reply sent in the person's name), the suggestion is shown after the person has chosen or entered their own answer, or after one click on "Show AI suggestion". It then says where and why it differs from theirs ("Suggests 'Reject': the receipt date is after the trip"), and the person decides; accepting is an explicit action that can be undone. Routine, low-stakes suggestions (autocomplete, tags, wording) appear right away. It is a default, not a ban: a setting "Show AI suggestions right away" (off by default for decisions that matter) lets each person change it | The AI's answer pre-filled in the field as if it were the person's; "Accept all" as the primary action; an explanation that only justifies the AI ("Confidence 92 %") instead of naming the difference; no way to see the suggestion immediately for those who want it |
+
+**Why:** people supported by AI tend to accept its suggestions even when they are wrong, and
+explanations alone do not prevent this; they can even increase it. Asking the person to decide
+first ("cognitive forcing") reduces this over-reliance (Buçinca, Malaya and Gajos, Harvard, CSCW
+2021). Explanations that contrast the AI's choice with the person's likely reasoning improve the
+person's own judgement without costing accuracy (Buçinca et al., Harvard, CHI 2025), and how much
+support helps differs between people (Swaroop et al., Harvard, IUI 2025), which is why the person
+can change the default. Sources in `../ui-ux/references/masters.md`, group 9.
+
+**Always, whatever the timing:**
+- Marked as an AI suggestion (label or icon with text), never indistinguishable from the person's
+  own input or from verified data. Where it comes from, in plain words ("Based on the receipt and
+  the travel policy"), one step away.
+- Accepting, editing and rejecting are equal actions; nothing is applied by leaving the field,
+  pressing Enter or saving the form. After accepting, "Undo" restores the person's value.
+- If the AI is unavailable or unsure, the task still works by hand; the message says so inline
+  ("No suggestion for this receipt. Choose a category yourself."), without blocking.
+- The setting "Show AI suggestions right away" is reachable from the suggestion and in the personal
+  settings, remembered per person on the server.
+
+**Acceptance criteria** (adapt to the screen):
+
+1. Given a decision that matters, the AI suggestion is hidden until the person has chosen or entered
+   their own answer or pressed "Show AI suggestion"; nothing is pre-filled with it.
+2. When shown, the suggestion is marked as AI, names its basis and, where it differs from the
+   person's answer, says in one sentence where and why.
+3. Accept, edit and reject are separate, equally visible actions; accepting is undoable and is
+   recorded as the person's decision with the suggestion as its source.
+4. Without a suggestion (AI unavailable or unsure) the person can complete the task by hand, and an
+   inline message says so.
+5. The suggestion appears in a polite live region without moving focus; its buttons have names that
+   say what they do ("Use suggestion: category Travel").
+6. Given the person switched on "Show AI suggestions right away", suggestions appear immediately for
+   them, also after reloading and on another device; for everyone else the default holds.
+
 ## Accessibility
 
 - Announce success and undo via a live region; the message does **not** take focus.
@@ -86,9 +126,11 @@ In detail (four strategies, mistakes, measuring): `references/warn-but-recover.m
 - [ ] Success with undo **and** next step?
 - [ ] Keyboard, announcement, focus afterwards checked?
 - [ ] Worst case protected in several layers?
+- [ ] AI suggestion for a decision that matters: the person's own view first, the difference
+      explained, accepting explicit and undoable, the default changeable (`ai.suggestion`)?
 
 Heuristics (`../ui-ux/references/masters.md`): H3 control and freedom, H5 error prevention,
-H9 a way out when blocked (`action.blocked`).
+H9 a way out when blocked (`action.blocked`); group 9, people decide (`ai.suggestion`).
 
 Implementation: mapping of the keys in the design-system mapping
 (`ui-ux/references/design-system-mapping.md`).

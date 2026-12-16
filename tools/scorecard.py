@@ -4,7 +4,8 @@
 Turns the output of `claude plugin eval` (aggregate-result.json) into the metrics defined in
 evals/README.md: functionality (pass rate, skill lift, normalized gain), triggering (recall,
 false trigger rate, precision), breadth (behave-key, sub-skill and context coverage), depth
-(rubric points, edge-case share, grader agreement), application (usability sessions) and cost.
+(rubric points, edge-case share, grader agreement), judge checks (probes with a gold, a defective
+and a trivial answer; judge vote splits), application (usability sessions) and cost.
 
 This is a maintainer tool. The plugin itself does not load or run it. Python 3.9+, standard
 library only.
@@ -14,6 +15,8 @@ Examples:
   python3 tools/scorecard.py run-positive.json run-negative.json --out evals/scorecard-report.md
   python3 tools/scorecard.py run.json --export-labels labels.csv      # sheet for a second grader
   python3 tools/scorecard.py run.json --labels labels.csv --usability sessions.csv --gate
+  python3 tools/scorecard.py run.json --export-labels labels.csv --second-judge qwen3:32b
+      # a local Ollama model (another model family) fills `second_pass` as the second grader
 """
 from __future__ import annotations
 
@@ -21,9 +24,12 @@ import argparse
 import csv
 import json
 import math
+import os
 import re
 import statistics
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,6 +145,8 @@ def load_results(paths):
         meta.append({
             "file": str(p),
             "claudeVersion": data.get("claudeVersion"),
+            "model": data.get("model") or (data.get("suite") or {}).get("model"),
+            "judgeModel": data.get("judgeModel") or (data.get("suite") or {}).get("judgeModel"),
             "startedAt": data.get("startedAt"),
             "ablation": (data.get("suite") or {}).get("ablation"),
             "partial": data.get("partial"),
@@ -230,7 +238,7 @@ def triggering(cfg, results):
     tp = fn = fp = tn = 0
     per_case = []
     for name, meta in cfg["cases"].items():
-        if name not in results:
+        if name not in results or meta.get("expect") not in ("fire", "silent"):
             continue
         w, _ = split_arms(results[name])
         w, _ = ok_runs(w)
@@ -299,11 +307,186 @@ def depth(cfg, evals_dir):
     }
 
 
+def fired_not_applied(cfg, results):
+    """Positive cases, with arm: runs where the expected skill fired but the answer still failed.
+
+    "Demystifying Agent Skills" (2026) finds a skill-specific failure: the skill loads but is
+    ignored or misapplied. Lift alone hides it, because those runs look like baseline failures.
+    """
+    tg = cfg["trigger_grader"]
+    fired = failed_fired = unfired_passed = unfired = 0
+    per_case = []
+    for name, meta in cfg["cases"].items():
+        if meta.get("expect") != "fire" or name not in results:
+            continue
+        w, _ = ok_runs(split_arms(results[name])[0])
+        f = ff = 0
+        for r in w:
+            g = grader(r, tg)
+            if g is None:
+                continue
+            if g.get("passed"):
+                f += 1
+                ff += not r.get("passed")
+            else:
+                unfired += 1
+                unfired_passed += bool(r.get("passed"))
+        fired += f
+        failed_fired += ff
+        if ff:
+            per_case.append({"case": name, "fired": f, "fired_but_failed": ff})
+    return {
+        "fired": fired, "fired_but_failed": failed_fired,
+        "rate": failed_fired / fired if fired else None,
+        "rate_ci": wilson(failed_fired, fired),
+        "not_fired": unfired, "not_fired_but_passed": unfired_passed,
+        "cases": per_case,
+    }
+
+
+def probe_checks(cfg, results):
+    """Judge validity from probe cases: the agent repeats a fixed answer, the case's rubric grades it.
+
+    gold    must pass (the rubric can be met),
+    defect  must fail (one rule broken: the judge notices a change that matters),
+    trivial must fail (a generic answer without the rules does not pass).
+    """
+    kinds = {"gold": [0, 0], "defect": [0, 0], "trivial": [0, 0]}
+    rows = []
+    for name, meta in cfg["cases"].items():
+        if meta.get("expect") != "probe" or name not in results:
+            continue
+        runs, _ = ok_runs(split_arms(results[name])[0])
+        k = sum(1 for r in runs if r.get("passed"))
+        kind = meta.get("probe")
+        if kind in kinds:
+            kinds[kind][0] += k
+            kinds[kind][1] += len(runs)
+        expected_pass = kind == "gold"
+        wrong = (len(runs) - k) if expected_pass else k
+        rows.append({"case": name, "of": meta.get("probe_of"), "probe": kind,
+                     "passed": k, "runs": len(runs), "wrong": wrong})
+    g, d, t = kinds["gold"], kinds["defect"], kinds["trivial"]
+    bad_k, bad_n = d[1] - d[0] + t[1] - t[0], d[1] + t[1]
+    return {
+        "gold_pass": g[0] / g[1] if g[1] else None, "gold_pass_ci": wilson(*g),
+        "defect_caught": (d[1] - d[0]) / d[1] if d[1] else None,
+        "trivial_caught": (t[1] - t[0]) / t[1] if t[1] else None,
+        "sensitivity": bad_k / bad_n if bad_n else None, "sensitivity_ci": wilson(bad_k, bad_n),
+        "cases": rows,
+    }
+
+
+def _vote(v):
+    """One judge vote as True/False, whatever shape the CLI uses."""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return v >= 0.5
+    if isinstance(v, str):
+        u = v.strip().upper()
+        return True if u.startswith("PASS") else False if u.startswith("FAIL") else None
+    if isinstance(v, dict):
+        for k in ("passed", "pass", "verdict", "vote", "score"):
+            if k in v:
+                return _vote(v[k])
+    return None
+
+
+def judge_votes(cfg, results):
+    """Share of LLM-grader verdicts whose independent judge votes disagree.
+
+    `claude plugin eval` samples the judge several times and takes the majority. A split vote
+    means the verdict would have flipped with a different sample (13.6 % of pairwise verdicts in
+    "The Coin Flip Judge?", 2026). Measured only where the result file carries the votes.
+    """
+    split = total = 0
+    per_case = {}
+    for name, meta in cfg["cases"].items():
+        if name not in results or meta.get("expect") not in ("fire", "probe"):
+            continue
+        names = llm_grader_names(results[name])
+        w, b = split_arms(results[name])
+        for r in ok_runs(w)[0] + ok_runs(b)[0]:
+            for gname in names:
+                g = grader(r, gname) or {}
+                raw = g.get("judge_votes", g.get("judgeVotes", g.get("votes")))
+                if not isinstance(raw, list) or len(raw) < 2:
+                    continue
+                votes = [x for x in (_vote(v) for v in raw) if x is not None]
+                if len(votes) < 2:
+                    continue
+                total += 1
+                if len(set(votes)) > 1:
+                    split += 1
+                    per_case[name] = per_case.get(name, 0) + 1
+    return {"verdicts": total, "split": split, "rate": split / total if total else None,
+            "cases": sorted(per_case.items(), key=lambda x: -x[1])}
+
+
+SAME_FAMILY = re.compile(r"claude|haiku|sonnet|opus|fable|anthropic", re.I)
+
+
+def _text_of(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(c.get("text", "") for c in content if isinstance(c, dict) and c.get("type", "text") == "text")
+    return ""
+
+
+def answer_text(run):
+    """The agent's final answer: from the result file if it carries it, else from the trace."""
+    for k in ("output", "finalOutput", "final_output", "result", "response", "finalText", "text"):
+        v = run.get(k)
+        if isinstance(v, str) and v.strip():
+            return v
+    path = run.get("tracePath") or run.get("trace_path")
+    if not path or not Path(path).is_file():
+        return ""
+    last = ""
+    raw = Path(path).read_text(encoding="utf-8", errors="replace")
+    lines = raw.splitlines()
+    try:
+        items = json.loads(raw)
+        if isinstance(items, list):
+            lines = [json.dumps(x) for x in items]
+        elif isinstance(items, dict) and isinstance(items.get("messages"), list):
+            lines = [json.dumps(x) for x in items["messages"]]
+    except ValueError:
+        pass
+    for line in lines:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("type") == "result" and isinstance(ev.get("result"), str):
+            last = ev["result"]
+            continue
+        msg = ev.get("message") if isinstance(ev.get("message"), dict) else ev
+        if msg.get("role") == "assistant" or ev.get("type") == "assistant":
+            t = _text_of(msg.get("content"))
+            if t.strip():
+                last = t
+    return last
+
+
+def rubric_text(evals_dir: Path, case: str, gname: str):
+    p = evals_dir / case / "graders" / f"{gname}.md"
+    if not p.is_file():
+        return ""
+    text = p.read_text(encoding="utf-8")
+    return text.split("---", 2)[-1].strip() if text.startswith("---") else text.strip()
+
+
 def export_labels(cfg, results, path):
     """Sheet for a second, independent grader (a person or another judge model)."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["case", "run", "grader", "judge_pass", "judge_explanation", "trace", "second_pass"])
+        w.writerow(["case", "run", "grader", "judge_pass", "judge_explanation", "trace", "second_pass",
+                    "second_grader", "answer"])
         for name, meta in cfg["cases"].items():
             if meta.get("expect") != "fire" or name not in results:
                 continue
@@ -316,19 +499,97 @@ def export_labels(cfg, results, path):
                         continue
                     w.writerow([name, i, gname, int(bool(g.get("passed"))),
                                 (g.get("explanation") or "").replace("\n", " "),
-                                r.get("tracePath", ""), ""])
+                                r.get("tracePath", ""), "", "", answer_text(r)])
+
+
+JUDGE_SYSTEM = (
+    "You grade one answer against a rubric. Read the rubric and the answer, check each numbered "
+    "criterion on its own, and follow the rubric's own pass rule. Judge what the answer says, not "
+    "how long or confident it is. Reply only with the JSON object asked for."
+)
+
+
+def ollama_judge(url, model, rubric, answer, seed=None, temperature=0.0, timeout=600):
+    """One verdict from a local Ollama model: True (pass), False (fail) or None (no usable reply)."""
+    body = {
+        "model": model,
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": JUDGE_SYSTEM},
+            {"role": "user", "content": f"Rubric:\n{rubric}\n\nAnswer to grade:\n<<<\n{answer}\n>>>\n\n"
+                                        "Return {\"criteria_met\": [numbers of the criteria clearly met], "
+                                        "\"pass\": true or false, \"reason\": one sentence}."},
+        ],
+        "format": {"type": "object",
+                   "properties": {"criteria_met": {"type": "array", "items": {"type": "integer"}},
+                                  "pass": {"type": "boolean"}, "reason": {"type": "string"}},
+                   "required": ["criteria_met", "pass", "reason"]},
+        "options": {"temperature": temperature, **({"seed": seed} if seed is not None else {})},
+    }
+    req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=json.dumps(body).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        out = json.loads(data["message"]["content"])
+        return bool(out["pass"]), out.get("reason", "")
+    except (KeyError, ValueError, TypeError):
+        return None, ""
+
+
+def second_judge(path, evals_dir, model, url, votes=3):
+    """Fill `second_pass` in a label sheet with a local Ollama model (majority of `votes` samples)."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+        fields = list(rows[0].keys()) if rows else []
+    for extra in ("second_votes", "second_reason"):
+        if extra not in fields:
+            fields.append(extra)
+    done = skipped = split = 0
+    for row in rows:
+        if (row.get("second_pass") or "").strip() in ("0", "1"):
+            continue  # a person already graded it: keep that
+        answer = (row.get("answer") or "").strip()
+        rubric = rubric_text(evals_dir, row["case"], row["grader"])
+        if not answer or not rubric:
+            skipped += 1
+            continue
+        vs, reason = [], ""
+        for i in range(votes):
+            v, why = ollama_judge(url, model, rubric, answer, seed=i + 1,
+                                  temperature=0.0 if votes == 1 else 0.7)
+            if v is not None:
+                vs.append(v)
+                reason = reason or why
+        if not vs:
+            skipped += 1
+            continue
+        verdict = sum(vs) * 2 > len(vs)
+        split += len(set(vs)) > 1
+        row["second_pass"] = "1" if verdict else "0"
+        row["second_grader"] = f"ollama:{model}"
+        row["second_votes"] = "".join("P" if v else "F" for v in vs)
+        row["second_reason"] = reason.replace("\n", " ")
+        done += 1
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+    return done, skipped, split
 
 
 def agreement(path):
-    a, b = [], []
+    a, b, who = [], [], set()
     with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             s = (row.get("second_pass") or "").strip()
             if s in ("0", "1"):
                 a.append(row["judge_pass"].strip() == "1")
                 b.append(s == "1")
+                who.add((row.get("second_grader") or "").strip() or "unnamed")
     kappa, raw = cohen_kappa(a, b)
-    return {"n": len(a), "kappa": kappa, "raw_agreement": raw}
+    return {"n": len(a), "kappa": kappa, "raw_agreement": raw, "second_graders": sorted(who),
+            "same_family": sorted(w for w in who if SAME_FAMILY.search(w))}
 
 
 def usability(path):
@@ -417,6 +678,9 @@ def build(args):
     agr = agreement(args.labels) if args.labels else None
     usa = usability(args.usability) if args.usability else None
     cs = cost(cfg, results, func["lift"])
+    fna = fired_not_applied(cfg, results)
+    pr = probe_checks(cfg, results)
+    jv = judge_votes(cfg, results)
     st = static_footprint(ROOT)
 
     dirs = set(case_dirs(evals_dir))
@@ -425,6 +689,13 @@ def build(args):
         warnings.append(f"Eval case `{d}` has no entry in scorecard.json, so it counts nowhere.")
     for c in sorted(set(cfg["cases"]) - dirs):
         warnings.append(f"scorecard.json names `{c}`, but evals/{c}/prompt.md does not exist.")
+    for name, m in cfg["cases"].items():
+        if m.get("expect") == "probe" and m.get("probe_of"):
+            src = evals_dir / m["probe_of"] / "graders" / "criteria.md"
+            cp = evals_dir / name / "graders" / "criteria.md"
+            if src.is_file() and cp.is_file() and src.read_text(encoding="utf-8") != cp.read_text(encoding="utf-8"):
+                warnings.append(f"Probe `{name}` grades with an outdated copy of `{m['probe_of']}`'s rubric; "
+                                f"copy evals/{m['probe_of']}/graders/criteria.md and check the probe's answer.")
     for k in br["unknown_keys"]:
         warnings.append(f"Key `{k}` is not in the behave catalog.")
     if func["harness_failures"]:
@@ -432,6 +703,16 @@ def build(args):
     for m in meta:
         if m.get("partial"):
             warnings.append(f"{m['file']} is partial ({m.get('partialReason')}).")
+    for m in meta:
+        if not m.get("judgeModel"):
+            warnings.append(f"{m['file']} does not name its judge model; note it with the result (findings about judges age fast).")
+        elif m.get("model") and m["judgeModel"] == m["model"]:
+            warnings.append(f"{m['file']}: the judge model is the model under test ({m['model']}); judges prefer their own answers.")
+    if agr and agr["same_family"]:
+        warnings.append("The second grader (" + ", ".join(agr["same_family"]) + ") is from the same model family as the judge; "
+                        "kappa then measures agreement among Claude models, not validity. Prefer a person or another provider.")
+    if results and pr["gold_pass"] is None:
+        warnings.append("No probe results: judge sensitivity is not measured (run the `probe` cases).")
     if results and not any(m.get("ablation") == "with-without" for m in meta):
         warnings.append("No result file ran with the baseline arm (--ablation with-without), so lift cannot be measured.")
 
@@ -450,6 +731,10 @@ def build(args):
         ("edge_share_min", "Edge-case share", dp["edge_share"], "min", lambda x: fmt(x, True)),
         ("rubric_points_min", "Rubric points (smallest case)", dp["rubric_points_min"], "min", lambda x: fmt(x, digits=0)),
         ("kappa_min", "Grader agreement (Cohen's kappa)", agr["kappa"] if agr else None, "min", fmt),
+        ("judge_sensitivity_min", "Judge sensitivity (defect and trivial probes fail)", pr["sensitivity"], "min", lambda x: fmt(x, True)),
+        ("gold_pass_min", "Gold probes pass", pr["gold_pass"], "min", lambda x: fmt(x, True)),
+        ("judge_split_max", "Judge vote splits", jv["rate"], "max", lambda x: fmt(x, True)),
+        ("fired_not_applied_max", "Skill fired, answer failed", fna["rate"], "max", lambda x: fmt(x, True)),
         ("cost_per_lift_point_max_usd", "Extra cost per lift point (USD)", cs["cost_per_lift_point"], "max", lambda x: fmt(x, digits=4)),
         ("skill_lines_max", "Longest SKILL.md body (lines)", max_lines, "max", lambda x: fmt(x, digits=0)),
         ("task_success_min", "Usability: task success (with)", usa_with.get("task_success"), "min", lambda x: fmt(x, True)),
@@ -467,7 +752,8 @@ def build(args):
     data = {
         "meta": meta, "functionality": {"suite": func, "cases": func_rows},
         "triggering": {"suite": trig, "cases": trig_rows}, "breadth": br, "depth": dp,
-        "agreement": agr, "usability": usa, "cost": cs, "static": st,
+        "agreement": agr, "probes": pr, "judge_votes": jv, "fired_not_applied": fna,
+        "usability": usa, "cost": cs, "static": st,
         "checks": verdicts, "warnings": warnings,
     }
     return data
@@ -478,7 +764,8 @@ def render(d):
     a = L.append
     a("# UI/UX Behaves: skill scorecard\n")
     for m in d["meta"]:
-        a(f"- Source: `{m['file']}` (Claude Code {m.get('claudeVersion')}, {m.get('startedAt')}, ablation {m.get('ablation')})")
+        a(f"- Source: `{m['file']}` (Claude Code {m.get('claudeVersion')}, model {m.get('model') or 'n/a'}, "
+          f"judge {m.get('judgeModel') or 'n/a'}, {m.get('startedAt')}, ablation {m.get('ablation')})")
     if not d["meta"]:
         a("- Source: no eval results given; only the static parts (breadth, depth, footprint) are measured.")
     a("")
@@ -510,6 +797,14 @@ def render(d):
               f"{fmt(r['pass_without'], True)} | {fmt_pp(r['lift'])} | {fmt(r['gain'])} |")
         a("")
 
+    n = d["fired_not_applied"]
+    a(f"Skill fired but the answer failed: {n['fired_but_failed']} of {n['fired']} runs "
+      f"({fmt(n['rate'], True)}{fmt_ci(*n['rate_ci'])}). Skill did not fire but the answer passed: "
+      f"{n['not_fired_but_passed']} of {n['not_fired']} runs.")
+    if n["cases"]:
+        a("Cases: " + ", ".join(f"{c['case']} ({c['fired_but_failed']}/{c['fired']})" for c in n["cases"]) + ".")
+    a("")
+
     t = d["triggering"]["suite"]
     a("## 2 Triggering\n")
     a(f"Recall {fmt(t['recall'], True)}{fmt_ci(*t['recall_ci'])}, false trigger rate "
@@ -538,9 +833,30 @@ def render(d):
       f"{fmt(p['rubric_points_min'], digits=0)}. Edge-case share {fmt(p['edge_share'], True)}.")
     g = d["agreement"]
     if g:
-        a(f"Second grader on {g['n']} verdicts: Cohen's kappa {fmt(g['kappa'])}, raw agreement {fmt(g['raw_agreement'], True)}.")
+        a(f"Second grader ({', '.join(g['second_graders']) or 'unnamed'}) on {g['n']} verdicts: Cohen's kappa "
+          f"{fmt(g['kappa'])}, raw agreement {fmt(g['raw_agreement'], True)}.")
     else:
         a("Grader agreement: not measured (export a sheet with --export-labels, fill `second_pass`, pass it with --labels).")
+    a("")
+
+    a("")
+    pr = d["probes"]
+    a("### Judge checks\n")
+    a(f"Probes: gold answers pass {fmt(pr['gold_pass'], True)}{fmt_ci(*pr['gold_pass_ci'])}; defective answers fail "
+      f"{fmt(pr['defect_caught'], True)}, trivial answers fail {fmt(pr['trivial_caught'], True)} "
+      f"(sensitivity {fmt(pr['sensitivity'], True)}{fmt_ci(*pr['sensitivity_ci'])}).")
+    jv = d["judge_votes"]
+    if jv["verdicts"]:
+        a(f"Judge votes split on {jv['split']} of {jv['verdicts']} verdicts ({fmt(jv['rate'], True)}).")
+    else:
+        a("Judge vote splits: not measured (the result files carry no per-verdict votes).")
+    wrong = [r for r in pr["cases"] if r["wrong"]]
+    if wrong:
+        a("")
+        a("| Probe | Of case | Kind | Passed / runs |")
+        a("|---|---|---|---|")
+        for r in wrong:
+            a(f"| {r['case']} | {r['of']} | {r['probe']} | {r['passed']} / {r['runs']} |")
     a("")
 
     a("## 5 Application (usability sessions)\n")
@@ -574,6 +890,13 @@ def main(argv=None):
     ap.add_argument("--config", default=str(ROOT / "evals" / "scorecard.json"))
     ap.add_argument("--labels", help="filled label sheet (second grader) for Cohen's kappa")
     ap.add_argument("--export-labels", metavar="CSV", help="write a label sheet for a second grader and stop")
+    ap.add_argument("--second-judge", metavar="MODEL",
+                    help="with --export-labels or --labels: let this local Ollama model (another model family, "
+                         "e.g. qwen3:32b or gemma3:27b) fill `second_pass` where it is empty")
+    ap.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
+                    help="Ollama server (default: $OLLAMA_HOST or http://localhost:11434)")
+    ap.add_argument("--judge-votes", type=int, default=3,
+                    help="samples per verdict for --second-judge; the majority decides (default 3)")
     ap.add_argument("--usability", help="usability sessions CSV")
     ap.add_argument("--out", help="write the Markdown report here instead of stdout")
     ap.add_argument("--json", dest="json_out", help="also write all metrics as JSON")
@@ -586,7 +909,27 @@ def main(argv=None):
         results, _ = load_results(args.results)
         export_labels(cfg, results, args.export_labels)
         print(f"Wrote {args.export_labels}")
-        return 0
+        if not args.second_judge:
+            return 0
+        args.labels = args.export_labels
+
+    if args.second_judge:
+        if not args.labels:
+            ap.error("--second-judge needs --export-labels or --labels")
+        if SAME_FAMILY.search(args.second_judge):
+            print(f"Warning: {args.second_judge} looks like a Claude model; the second grader should be another family.",
+                  file=sys.stderr)
+        url = args.ollama_url if "://" in args.ollama_url else "http://" + args.ollama_url
+        try:
+            done, skipped, split = second_judge(args.labels, Path(args.config).parent, args.second_judge,
+                                                url, max(1, args.judge_votes))
+        except urllib.error.URLError as e:
+            print(f"Ollama at {url} is not reachable ({e.reason}). Start it with `ollama serve`.", file=sys.stderr)
+            return 2
+        print(f"Second judge ollama:{args.second_judge}: {done} verdicts written, {skipped} skipped "
+              f"(no answer text or rubric), {split} with split votes.")
+        if args.export_labels:
+            return 0
 
     data = build(args)
     report = render(data)

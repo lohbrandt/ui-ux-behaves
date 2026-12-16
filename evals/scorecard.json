@@ -727,6 +727,108 @@
       "expect": "silent",
       "kind": "near-miss",
       "near": "ui-ux"
+    },
+    "ai-suggestion": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "ai.suggestion"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "probe-status-save-gold": {
+      "expect": "probe",
+      "probe_of": "status-save",
+      "probe": "gold",
+      "skill": "ui-ux-passive"
+    },
+    "probe-status-save-defect": {
+      "expect": "probe",
+      "probe_of": "status-save",
+      "probe": "defect",
+      "skill": "ui-ux-passive"
+    },
+    "probe-status-save-trivial": {
+      "expect": "probe",
+      "probe_of": "status-save",
+      "probe": "trivial",
+      "skill": "ui-ux-passive"
+    },
+    "probe-form-validation-gold": {
+      "expect": "probe",
+      "probe_of": "form-validation",
+      "probe": "gold",
+      "skill": "ui-ux-form"
+    },
+    "probe-form-validation-defect": {
+      "expect": "probe",
+      "probe_of": "form-validation",
+      "probe": "defect",
+      "skill": "ui-ux-form"
+    },
+    "probe-form-validation-trivial": {
+      "expect": "probe",
+      "probe_of": "form-validation",
+      "probe": "trivial",
+      "skill": "ui-ux-form"
+    },
+    "probe-action-undo-gold": {
+      "expect": "probe",
+      "probe_of": "action-undo",
+      "probe": "gold",
+      "skill": "ui-ux-active"
+    },
+    "probe-action-undo-defect": {
+      "expect": "probe",
+      "probe_of": "action-undo",
+      "probe": "defect",
+      "skill": "ui-ux-active"
+    },
+    "probe-action-undo-trivial": {
+      "expect": "probe",
+      "probe_of": "action-undo",
+      "probe": "trivial",
+      "skill": "ui-ux-active"
+    },
+    "probe-table-states-gold": {
+      "expect": "probe",
+      "probe_of": "table-states",
+      "probe": "gold",
+      "skill": "ui-ux-table"
+    },
+    "probe-table-states-defect": {
+      "expect": "probe",
+      "probe_of": "table-states",
+      "probe": "defect",
+      "skill": "ui-ux-table"
+    },
+    "probe-table-states-trivial": {
+      "expect": "probe",
+      "probe_of": "table-states",
+      "probe": "trivial",
+      "skill": "ui-ux-table"
+    },
+    "probe-dialog-delete-gold": {
+      "expect": "probe",
+      "probe_of": "dialog-delete",
+      "probe": "gold",
+      "skill": "ui-ux-dialog"
+    },
+    "probe-dialog-delete-defect": {
+      "expect": "probe",
+      "probe_of": "dialog-delete",
+      "probe": "defect",
+      "skill": "ui-ux-dialog"
+    },
+    "probe-dialog-delete-trivial": {
+      "expect": "probe",
+      "probe_of": "dialog-delete",
+      "probe": "trivial",
+      "skill": "ui-ux-dialog"
     }
   },
   "contexts": [
@@ -753,13 +855,19 @@
     "cost_per_lift_point_max_usd": 0.05,
     "skill_lines_max": 500,
     "task_success_min": 0.78,
-    "sus_min": 68
+    "sus_min": 68,
+    "judge_sensitivity_min": 0.9,
+    "gold_pass_min": 0.8,
+    "judge_split_max": 0.2,
+    "fired_not_applied_max": 0.2
   },
   "gates": [
     "lift_suite_min",
     "lift_case_min",
     "trigger_recall_min",
     "false_trigger_rate_max",
-    "kappa_min"
+    "kappa_min",
+    "judge_sensitivity_min",
+    "gold_pass_min"
   ]
 }

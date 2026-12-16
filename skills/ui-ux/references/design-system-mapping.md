@@ -87,6 +87,7 @@ changing the rules.
 | `action.undo` | | |
 | `action.deactivate` | | |
 | `action.failed` | | |
+| `ai.suggestion` | | |
 | `tab.selected` | | |
 | `tab.route` | | |
 | `tab.dirty` | | |
