@@ -8,4 +8,7 @@ toolbar: "Archive", "Download", "Delete". The header checkbox "Select all" selec
 rows on the current page, without saying so. Each row has five icon buttons; "Delete" sits right
 next to "Open".
 
-Rework selection, bulk actions and row actions. Numbered acceptance criteria.
+Product also wants three switches in the toolbar next to the search: "Show archived", "Only mine"
+and "Compact rows".
+
+Rework the toolbar, selection, bulk actions and row actions. Numbered acceptance criteria.

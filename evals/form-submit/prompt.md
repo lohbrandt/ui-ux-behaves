@@ -8,5 +8,7 @@ visible happens for about four seconds; some people click again and create two a
 the server fails, the page reloads with an empty form and the message "Error 500". If it works,
 a dialog says "Success" with an OK button.
 
+To reduce errors, the team also wants to keep "Submit" disabled until all 14 fields are valid.
+
 Specify what should happen from pressing "Submit" to the end, for success and failure. Numbered
 acceptance criteria.

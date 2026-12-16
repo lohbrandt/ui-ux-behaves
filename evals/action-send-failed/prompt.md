@@ -8,4 +8,7 @@ for up to ten seconds; some people click it again and the client receives two le
 sending fails, a red banner says "Exception: SMTP 421 – operation failed" and the letter text the
 person wrote is gone.
 
-Specify the sending behaviour and the failure case. Numbered acceptance criteria.
+Product also wants an "Undo" link on the success message, "like in mail apps". Our backend hands
+the letter to the postal service's API as soon as the request arrives; it cannot be recalled.
+
+Specify the sending behaviour, the success and the failure case. Numbered acceptance criteria.

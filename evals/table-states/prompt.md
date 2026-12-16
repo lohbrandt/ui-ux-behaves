@@ -8,4 +8,7 @@ whole page while loading, and the sentence "No data" when there are no rows, whe
 is new, the search matched nothing, or the API call failed. Users regularly think their invoices
 were deleted.
 
+A developer suggests: when the API call fails, quietly show the invoices cached yesterday, so the
+list is never empty.
+
 Specify the states of this list. Numbered acceptance criteria please.

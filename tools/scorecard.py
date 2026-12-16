@@ -154,6 +154,14 @@ def load_results(paths):
             "costUsd": data.get("costUsd"),
         })
         for c in data.get("cases", []):
+            old = cases.get(c["name"])
+            arms = c.get("arms") or {}
+            if old and not any(n != "with" and runs for n, runs in arms.items()):
+                # A with-only re-run (--ablation none) keeps the earlier baseline arm, so a round
+                # that changed only skill files does not pay for the runs without the plugin again.
+                base = {n: r for n, r in (old.get("arms") or {}).items() if n != "with"}
+                if base:
+                    c = {**c, "arms": {**arms, **base}}
             cases[c["name"]] = c
     return cases, meta
 
@@ -681,6 +689,13 @@ def build(args):
         warnings.append(f"Eval case `{d}` has no entry in scorecard.json, so it counts nowhere.")
     for c in sorted(set(cfg["cases"]) - dirs):
         warnings.append(f"scorecard.json names `{c}`, but evals/{c}/prompt.md does not exist.")
+    for name, m in cfg["cases"].items():
+        if m.get("expect") == "probe" and m.get("probe_of"):
+            src = evals_dir / m["probe_of"] / "graders" / "criteria.md"
+            cp = evals_dir / name / "graders" / "criteria.md"
+            if src.is_file() and cp.is_file() and src.read_text(encoding="utf-8") != cp.read_text(encoding="utf-8"):
+                warnings.append(f"Probe `{name}` grades with an outdated copy of `{m['probe_of']}`'s rubric; "
+                                f"copy evals/{m['probe_of']}/graders/criteria.md and check the probe's answer.")
     for k in br["unknown_keys"]:
         warnings.append(f"Key `{k}` is not in the behave catalog.")
     if func["harness_failures"]:

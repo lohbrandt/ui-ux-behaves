@@ -219,12 +219,22 @@ python3 tools/scorecard.py evals/results/positive.json evals/results/negative.js
 python3 tools/scorecard.py evals/results/positive.json --usability path/to/sessions.csv
 ```
 
+To save cost after a round that changed only skill files (not prompts or rubrics), re-run just
+those cases with the plugin and list the result after the earlier file; the script keeps the
+earlier baseline arm for any case whose newer result has none:
+
+```sh
+claude plugin eval . --case 'status-*' --ablation none --runs 3 --json evals/results/round.json
+python3 tools/scorecard.py evals/results/positive.json evals/results/round.json
+```
+
 Step 1 also runs the negative cases and the probes; that is harmless and only costs their baseline
 arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --json
 evals/results/probes.json`, then pass that file to the scorecard as well.
 
 Note the model and the judge model with every result (`--model`, `--judge-model`); the scorecard
 prints both when the result file carries them. Findings about models and judges age within months.
+
 `evals/results/` is ignored by git. Without result files the script still measures breadth, depth
 and size.
 
