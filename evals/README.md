@@ -80,14 +80,17 @@ never loaded: the first is a wording problem in the skill, the second a triggeri
 | Metric | Formula | Data | Threshold |
 |---|---|---|---|
 | **Recall** (gate) | runs where the expected sub-skill fired / runs of positive cases | trigger grader, `with` arm | ≥ 90 % |
-| **False trigger rate** (gate) | runs where any `ui-ux*` skill fired / runs of negative cases | trigger grader of `neg-*` cases | ≤ 10 % |
+| **False trigger rate** (gate) | runs where any `ui-ux*` skill fired / runs of negative cases | trigger grader of `neg-*` cases | ≤ 5 % |
 | Precision | TP / (TP + FP) | both | report only (depends on the case mix) |
 
 Each positive case's trigger grader names one sub-skill (`ui-ux-passive` …), so recall here already
 counts routing: the right sub-skill, not just any. Negative cases (`neg-*`) use `min: 0, max: 0` and
 match every `ui-ux*` skill. `neg-css-grid` is a near miss: front-end, but not about states of a
-screen. Tighten the false trigger rate to 5 % once there are at least ten negative cases (50 runs);
-with three cases one stray run already moves it by 7 pp.
+screen. Each sub-skill has its own near miss, a request that uses its words without being about a
+screen (`neg-form-iban-check`: an IBAN checksum on the server; `neg-tabs-editorconfig`: tabs versus
+spaces; `neg-chart-helm`: a Helm chart …); `near` in `scorecard.json` names the sub-skill it tempts.
+With twelve negative cases (60 runs at `--runs 5`) the false trigger rate is gated at 5 %; three
+stray runs fail it.
 
 ## 3 Breadth
 
@@ -235,7 +238,7 @@ and it shrinks when the model gets better on its own.
    `dialog.close` …), so that a bundled case is not their only test.
 2. Every new behave key brings a case (the repository rule since 1.7.0) and an entry in
    `scorecard.json` with its keys, kind and contexts. The script warns about cases without an entry.
-3. Per sub-skill at least one `edge` case and one near-miss negative.
+3. Per sub-skill at least one `edge` case and one near-miss negative (`near` names the sub-skill).
 4. Rubrics: four to six numbered, observable criteria, each traceable to a rule in the skill; no
    criterion that only restates the prompt. Write them after reading about ten real answers (with
    and without the plugin), not before, and change them in commits of their own, so that a lift
