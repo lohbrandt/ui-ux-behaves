@@ -25,6 +25,15 @@ behaviour model) and Harvard (scarcity and attention, operational transparency, 
 psychological safety); each study is cited with what the suite takes from it in
 `skills/ui-ux/references/helpful-feedback.md`.
 
+An eighth group makes sure nobody is left out because they cannot see or hear well: image
+descriptions are asked for at the image while it is added (not at the end or in advanced
+settings), speech gets reviewed captions with speakers and sounds, audio a transcript, no signal
+relies on one sense, help and sign-in work without a phone call or picture puzzle, and the
+person's text size, zoom, contrast and colour settings win. Machines may draft descriptions and
+captions; people check them. It rests on peer-reviewed accessibility research (Twitter image
+descriptions, alt-text authoring tools, captions, sound awareness for deaf and hard-of-hearing
+people, low-vision computer use), cited in `skills/ui-ux/references/seeing-and-hearing.md`.
+
 ## What it does and does not do
 
 - **Does:** Tell a design system which state to show, when.
@@ -51,12 +60,12 @@ mapping file rather than the rules. A filled-in mapping for IBM Carbon with Reac
 
 | Skill | Use it when |
 |---|---|
-| `ui-ux` | Entry point: planning or reviewing any page or flow, writing acceptance criteria, covering missing states |
+| `ui-ux` | Entry point: planning or reviewing any page or flow, writing acceptance criteria, covering missing states, text size, zoom and contrast |
 | `ui-ux-table` | Lists and tables: empty vs. no results, filters, selection, bulk and row actions |
-| `ui-ux-form` | Forms and fields: validation timing, errors, toggles, unsaved changes, autosave |
+| `ui-ux-form` | Forms and fields: validation timing, errors, toggles, unsaved changes, autosave, media that pauses by default while people write, image descriptions and captions asked for where media is added |
 | `ui-ux-date` | Dates, times, ranges, presets, blocked days, time zones |
 | `ui-ux-active` | User actions: delete, send, confirm, undo, "Warn, but Recover" |
-| `ui-ux-passive` | System feedback: loading, saving, dismissible hints and the page's hint collector, the notification bell, error messages that help, stale data, conflicts, offline |
+| `ui-ux-passive` | System feedback: loading, saving, dismissible hints and the page's hint collector, the notification bell, error messages that help, stale data, conflicts, offline, no signal by one sense alone, help without a phone call |
 | `ui-ux-tabs` | Tabs: when to use them, URL state, dirty and invalid tabs, overflow |
 | `ui-ux-dialog` | Modals and side panels: when a dialog is right, focus, nesting, closing |
 | `ui-ux-chart` | Charts and key figures: which form, axis from zero, legends, data palette, table alternative, no personal data |

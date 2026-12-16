@@ -8,6 +8,7 @@ changing the rules.
 <!-- behave-keys:start -->
 | Key | Component / pattern | Notes |
 |---|---|---|
+| `view.zoom` | | |
 | `page.loading` | | |
 | `page.error` | | |
 | `page.noAccess` | | |
@@ -28,6 +29,8 @@ changing the rules.
 | `status.conflict` | | |
 | `status.offline` | | |
 | `status.tag` | | |
+| `signal.redundant` | | |
+| `contact.textRoute` | | |
 | `field.focus` | | |
 | `field.validating` | | |
 | `field.valid` | | |
@@ -45,6 +48,9 @@ changing the rules.
 | `form.submitFailed` | | |
 | `form.errorSummary` | | |
 | `form.autosave` | | |
+| `media.pauseOnInput` | | |
+| `media.altText` | | |
+| `media.captions` | | |
 | `date.single` | | |
 | `date.dateTime` | | |
 | `date.range` | | |

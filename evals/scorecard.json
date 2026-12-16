@@ -87,6 +87,81 @@
         "narrow"
       ]
     },
+    "media-pause": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "media.pauseOnInput"
+      ],
+      "kind": "core",
+      "contexts": [
+        "touch",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "alt-text": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "media.altText"
+      ],
+      "kind": "core",
+      "contexts": [
+        "screen-reader",
+        "touch"
+      ]
+    },
+    "captions": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "media.captions"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "touch"
+      ]
+    },
+    "signal-redundant": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "signal.redundant",
+        "status.tag"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "contact-text": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "contact.textRoute"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "view-zoom": {
+      "expect": "fire",
+      "skill": "ui-ux",
+      "keys": [
+        "view.zoom"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "zoom",
+        "narrow",
+        "touch"
+      ]
+    },
     "neg-sql-query": {
       "expect": "silent",
       "kind": "negative"
