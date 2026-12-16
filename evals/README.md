@@ -119,8 +119,13 @@ before trusting any lift number.
 
 The judge is a Claude model (`--judge-model`, default haiku), so it shares a family with the model
 under test, and judges increasingly prefer answers like their own (“Shelf Life”). Therefore the
-second grader is a person or a model from another provider, never another Claude model; write who
-graded into the sheet's `second_grader` column. The script warns when it names a Claude model, and
+second grader is a person or a model from another family, never another Claude model; write who
+graded into the sheet's `second_grader` column. The free default is a local model through Ollama
+(`--second-judge`, below): it fills `second_pass` with the majority of three samples, keeps every
+verdict a person already entered, and records the votes and a one-sentence reason. On a Mac with
+48 GB, a model of about 27–32 B parameters fits comfortably (for example `qwen3:32b` or
+`gemma3:27b`); prefer one that is not distilled from Claude. A person still checks a sample of
+its verdicts, above all where it disagrees with the Claude judge. The script warns when it names a Claude model, and
 when a result file does not name its judge model or uses the model under test as judge.
 
 ### Judge checks
@@ -198,9 +203,12 @@ claude plugin eval . --tag negative --ablation none --runs 5 --json evals/result
 python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
   --out evals/results/scorecard.md --json evals/results/scorecard.json --gate
 
-# 4. Grader agreement: export, let a person (or a non-Claude model) fill `second_pass` (1 or 0)
-#    and `second_grader` (who graded), read it back
-python3 tools/scorecard.py evals/results/positive.json --export-labels evals/results/labels.csv
+# 4. Grader agreement: export the sheet and let a local Ollama model of another family grade it
+#    (default URL http://localhost:11434, or $OLLAMA_HOST, or --ollama-url) ...
+python3 tools/scorecard.py evals/results/positive.json --export-labels evals/results/labels.csv \
+  --second-judge qwen3:32b
+#    ... or export without --second-judge and let a person fill `second_pass` (1 or 0) and
+#    `second_grader` (who graded). Then read the sheet back:
 python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
   --labels evals/results/labels.csv
 

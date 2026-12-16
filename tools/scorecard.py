@@ -15,6 +15,8 @@ Examples:
   python3 tools/scorecard.py run-positive.json run-negative.json --out evals/scorecard-report.md
   python3 tools/scorecard.py run.json --export-labels labels.csv      # sheet for a second grader
   python3 tools/scorecard.py run.json --labels labels.csv --usability sessions.csv --gate
+  python3 tools/scorecard.py run.json --export-labels labels.csv --second-judge qwen3:32b
+      # a local Ollama model (another model family) fills `second_pass` as the second grader
 """
 from __future__ import annotations
 
@@ -22,9 +24,12 @@ import argparse
 import csv
 import json
 import math
+import os
 import re
 import statistics
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -414,12 +419,66 @@ def judge_votes(cfg, results):
 SAME_FAMILY = re.compile(r"claude|haiku|sonnet|opus|fable|anthropic", re.I)
 
 
+def _text_of(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(c.get("text", "") for c in content if isinstance(c, dict) and c.get("type", "text") == "text")
+    return ""
+
+
+def answer_text(run):
+    """The agent's final answer: from the result file if it carries it, else from the trace."""
+    for k in ("output", "finalOutput", "final_output", "result", "response", "finalText", "text"):
+        v = run.get(k)
+        if isinstance(v, str) and v.strip():
+            return v
+    path = run.get("tracePath") or run.get("trace_path")
+    if not path or not Path(path).is_file():
+        return ""
+    last = ""
+    raw = Path(path).read_text(encoding="utf-8", errors="replace")
+    lines = raw.splitlines()
+    try:
+        items = json.loads(raw)
+        if isinstance(items, list):
+            lines = [json.dumps(x) for x in items]
+        elif isinstance(items, dict) and isinstance(items.get("messages"), list):
+            lines = [json.dumps(x) for x in items["messages"]]
+    except ValueError:
+        pass
+    for line in lines:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("type") == "result" and isinstance(ev.get("result"), str):
+            last = ev["result"]
+            continue
+        msg = ev.get("message") if isinstance(ev.get("message"), dict) else ev
+        if msg.get("role") == "assistant" or ev.get("type") == "assistant":
+            t = _text_of(msg.get("content"))
+            if t.strip():
+                last = t
+    return last
+
+
+def rubric_text(evals_dir: Path, case: str, gname: str):
+    p = evals_dir / case / "graders" / f"{gname}.md"
+    if not p.is_file():
+        return ""
+    text = p.read_text(encoding="utf-8")
+    return text.split("---", 2)[-1].strip() if text.startswith("---") else text.strip()
+
+
 def export_labels(cfg, results, path):
     """Sheet for a second, independent grader (a person or another judge model)."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["case", "run", "grader", "judge_pass", "judge_explanation", "trace", "second_pass",
-                    "second_grader"])
+                    "second_grader", "answer"])
         for name, meta in cfg["cases"].items():
             if meta.get("expect") != "fire" or name not in results:
                 continue
@@ -432,7 +491,83 @@ def export_labels(cfg, results, path):
                         continue
                     w.writerow([name, i, gname, int(bool(g.get("passed"))),
                                 (g.get("explanation") or "").replace("\n", " "),
-                                r.get("tracePath", ""), "", ""])
+                                r.get("tracePath", ""), "", "", answer_text(r)])
+
+
+JUDGE_SYSTEM = (
+    "You grade one answer against a rubric. Read the rubric and the answer, check each numbered "
+    "criterion on its own, and follow the rubric's own pass rule. Judge what the answer says, not "
+    "how long or confident it is. Reply only with the JSON object asked for."
+)
+
+
+def ollama_judge(url, model, rubric, answer, seed=None, temperature=0.0, timeout=600):
+    """One verdict from a local Ollama model: True (pass), False (fail) or None (no usable reply)."""
+    body = {
+        "model": model,
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": JUDGE_SYSTEM},
+            {"role": "user", "content": f"Rubric:\n{rubric}\n\nAnswer to grade:\n<<<\n{answer}\n>>>\n\n"
+                                        "Return {\"criteria_met\": [numbers of the criteria clearly met], "
+                                        "\"pass\": true or false, \"reason\": one sentence}."},
+        ],
+        "format": {"type": "object",
+                   "properties": {"criteria_met": {"type": "array", "items": {"type": "integer"}},
+                                  "pass": {"type": "boolean"}, "reason": {"type": "string"}},
+                   "required": ["criteria_met", "pass", "reason"]},
+        "options": {"temperature": temperature, **({"seed": seed} if seed is not None else {})},
+    }
+    req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=json.dumps(body).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        out = json.loads(data["message"]["content"])
+        return bool(out["pass"]), out.get("reason", "")
+    except (KeyError, ValueError, TypeError):
+        return None, ""
+
+
+def second_judge(path, evals_dir, model, url, votes=3):
+    """Fill `second_pass` in a label sheet with a local Ollama model (majority of `votes` samples)."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+        fields = list(rows[0].keys()) if rows else []
+    for extra in ("second_votes", "second_reason"):
+        if extra not in fields:
+            fields.append(extra)
+    done = skipped = split = 0
+    for row in rows:
+        if (row.get("second_pass") or "").strip() in ("0", "1"):
+            continue  # a person already graded it: keep that
+        answer = (row.get("answer") or "").strip()
+        rubric = rubric_text(evals_dir, row["case"], row["grader"])
+        if not answer or not rubric:
+            skipped += 1
+            continue
+        vs, reason = [], ""
+        for i in range(votes):
+            v, why = ollama_judge(url, model, rubric, answer, seed=i + 1,
+                                  temperature=0.0 if votes == 1 else 0.7)
+            if v is not None:
+                vs.append(v)
+                reason = reason or why
+        if not vs:
+            skipped += 1
+            continue
+        verdict = sum(vs) * 2 > len(vs)
+        split += len(set(vs)) > 1
+        row["second_pass"] = "1" if verdict else "0"
+        row["second_grader"] = f"ollama:{model}"
+        row["second_votes"] = "".join("P" if v else "F" for v in vs)
+        row["second_reason"] = reason.replace("\n", " ")
+        done += 1
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+    return done, skipped, split
 
 
 def agreement(path):
@@ -740,6 +875,13 @@ def main(argv=None):
     ap.add_argument("--config", default=str(ROOT / "evals" / "scorecard.json"))
     ap.add_argument("--labels", help="filled label sheet (second grader) for Cohen's kappa")
     ap.add_argument("--export-labels", metavar="CSV", help="write a label sheet for a second grader and stop")
+    ap.add_argument("--second-judge", metavar="MODEL",
+                    help="with --export-labels or --labels: let this local Ollama model (another model family, "
+                         "e.g. qwen3:32b or gemma3:27b) fill `second_pass` where it is empty")
+    ap.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
+                    help="Ollama server (default: $OLLAMA_HOST or http://localhost:11434)")
+    ap.add_argument("--judge-votes", type=int, default=3,
+                    help="samples per verdict for --second-judge; the majority decides (default 3)")
     ap.add_argument("--usability", help="usability sessions CSV")
     ap.add_argument("--out", help="write the Markdown report here instead of stdout")
     ap.add_argument("--json", dest="json_out", help="also write all metrics as JSON")
@@ -752,7 +894,27 @@ def main(argv=None):
         results, _ = load_results(args.results)
         export_labels(cfg, results, args.export_labels)
         print(f"Wrote {args.export_labels}")
-        return 0
+        if not args.second_judge:
+            return 0
+        args.labels = args.export_labels
+
+    if args.second_judge:
+        if not args.labels:
+            ap.error("--second-judge needs --export-labels or --labels")
+        if SAME_FAMILY.search(args.second_judge):
+            print(f"Warning: {args.second_judge} looks like a Claude model; the second grader should be another family.",
+                  file=sys.stderr)
+        url = args.ollama_url if "://" in args.ollama_url else "http://" + args.ollama_url
+        try:
+            done, skipped, split = second_judge(args.labels, Path(args.config).parent, args.second_judge,
+                                                url, max(1, args.judge_votes))
+        except urllib.error.URLError as e:
+            print(f"Ollama at {url} is not reachable ({e.reason}). Start it with `ollama serve`.", file=sys.stderr)
+            return 2
+        print(f"Second judge ollama:{args.second_judge}: {done} verdicts written, {skipped} skipped "
+              f"(no answer text or rubric), {split} with split votes.")
+        if args.export_labels:
+            return 0
 
     data = build(args)
     report = render(data)
