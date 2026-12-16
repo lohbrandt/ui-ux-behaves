@@ -1,0 +1,211 @@
+{
+  "_comment": "Input for tools/scorecard.py. One entry per eval case. See evals/README.md for what each field and threshold means.",
+  "catalog": "skills/ui-ux/references/behave-catalog.md",
+  "trigger_grader": "skill",
+  "cases": {
+    "notice-panel": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "notice.panel"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "keyboard"
+      ]
+    },
+    "notice-new": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "notice.new"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "notice-due": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "notice.due"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop"
+      ]
+    },
+    "notice-close": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "notice.close"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard"
+      ]
+    },
+    "hint-collect": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "hint.collect"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard"
+      ]
+    },
+    "hint-transition": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "hint.transition"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "reduced-motion",
+        "screen-reader"
+      ]
+    },
+    "hint-ticker": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "hint.ticker"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "reduced-motion",
+        "narrow"
+      ]
+    },
+    "media-pause": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "media.pauseOnInput"
+      ],
+      "kind": "core",
+      "contexts": [
+        "touch",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "alt-text": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "media.altText"
+      ],
+      "kind": "core",
+      "contexts": [
+        "screen-reader",
+        "touch"
+      ]
+    },
+    "captions": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "media.captions"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "touch"
+      ]
+    },
+    "signal-redundant": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "signal.redundant",
+        "status.tag"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "contact-text": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "contact.textRoute"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "view-zoom": {
+      "expect": "fire",
+      "skill": "ui-ux",
+      "keys": [
+        "view.zoom"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "zoom",
+        "narrow",
+        "touch"
+      ]
+    },
+    "neg-sql-query": {
+      "expect": "silent",
+      "kind": "negative"
+    },
+    "neg-api-retry": {
+      "expect": "silent",
+      "kind": "negative"
+    },
+    "neg-css-grid": {
+      "expect": "silent",
+      "kind": "near-miss"
+    }
+  },
+  "contexts": [
+    "desktop",
+    "narrow",
+    "keyboard",
+    "screen-reader",
+    "reduced-motion",
+    "zoom",
+    "touch"
+  ],
+  "thresholds": {
+    "lift_suite_min": 0.15,
+    "lift_case_min": -0.2,
+    "pass_with_min": 0.8,
+    "trigger_recall_min": 0.9,
+    "false_trigger_rate_max": 0.1,
+    "key_coverage_min": 0.5,
+    "skill_coverage_min": 1.0,
+    "context_coverage_min": 0.7,
+    "edge_share_min": 0.25,
+    "rubric_points_min": 4,
+    "kappa_min": 0.6,
+    "cost_per_lift_point_max_usd": 0.05,
+    "skill_lines_max": 500,
+    "task_success_min": 0.78,
+    "sus_min": 68
+  },
+  "gates": [
+    "lift_suite_min",
+    "lift_case_min",
+    "trigger_recall_min",
+    "false_trigger_rate_max",
+    "kappa_min"
+  ]
+}

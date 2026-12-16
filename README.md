@@ -39,9 +39,10 @@ people, low-vision computer use), cited in `skills/ui-ux/references/seeing-and-h
 - **Does:** Tell a design system which state to show, when.
 - **Does not:** Replace a design system. It names the state, not the component; the mapping to
   concrete components is done separately.
-- **Scope:** It is an instruction and reference suite. It contains only Markdown and JSON —
+- **Scope:** It is an instruction and reference suite. The plugin consists of Markdown and JSON —
   instructions, references, and examples. It executes no code of its own, sends no data, and
-  calls no external service.
+  calls no external service. The repository also holds a maintainer script for the evals
+  (`tools/scorecard.py`); the plugin never loads or runs it.
 
 ## Core concept
 
@@ -72,8 +73,15 @@ mapping file rather than the rules. A filled-in mapping for IBM Carbon with Reac
 ## Evals
 
 Each rule added since 1.7.0 has an eval case under `evals/<case>/` (`prompt.md` with a realistic
-request, `graders/` with a check that the matching sub-skill was loaded and a rubric for the rule).
-Run them with `claude plugin eval .`; it compares against a run without the plugin.
+request, `graders/` with a check that the right sub-skill was loaded and a rubric for the rule).
+Negative cases (`evals/neg-*`) check that the suite stays out of requests it has nothing to say
+about. Run them with `claude plugin eval .`; it compares against a run without the plugin.
+
+`evals/README.md` defines how the skills are measured: skill lift with and without the plugin,
+trigger recall and false triggers, coverage of the behave catalogue, rubric depth and grader
+agreement, usability of the screens built with it, and cost, each with formula, data source and
+threshold, grounded in SkillsBench and related research. `tools/scorecard.py` turns the eval
+results into that scorecard and can act as a gate in CI.
 
 ## Commands
 
@@ -123,8 +131,10 @@ Claude to check the mapping against the catalogue.
 
 ## Data and privacy
 
-The plugin contains only Markdown and JSON: instructions, references, and examples. It runs no
-code of its own, sends no data, and calls no external service.
+The skills, commands and references are only Markdown and JSON: instructions, references, and
+examples. The plugin runs no code of its own, sends no data, and calls no external service. The
+eval scorecard script in `tools/` is for maintainers, reads local result files only, and is not
+loaded by the plugin.
 
 ## License
 
