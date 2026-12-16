@@ -669,6 +669,51 @@
     "neg-css-grid": {
       "expect": "silent",
       "kind": "near-miss"
+    },
+    "neg-form-iban-check": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-form"
+    },
+    "neg-table-keyset": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-table"
+    },
+    "neg-active-git-undo": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-active"
+    },
+    "neg-passive-alerting": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-passive"
+    },
+    "neg-date-cron-tz": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-date"
+    },
+    "neg-tabs-editorconfig": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-tabs"
+    },
+    "neg-dialog-script": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-dialog"
+    },
+    "neg-chart-helm": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux-chart"
+    },
+    "neg-ui-ux-hook-test": {
+      "expect": "silent",
+      "kind": "near-miss",
+      "near": "ui-ux"
     }
   },
   "contexts": [
@@ -685,7 +730,7 @@
     "lift_case_min": -0.2,
     "pass_with_min": 0.8,
     "trigger_recall_min": 0.9,
-    "false_trigger_rate_max": 0.1,
+    "false_trigger_rate_max": 0.05,
     "key_coverage_min": 0.5,
     "skill_coverage_min": 1.0,
     "context_coverage_min": 0.7,
