@@ -25,7 +25,7 @@ decision that has to be made now. Everything else stays on the page.
 | `dialog.open` | Initial focus: first field; for confirmations the **safe** action | Focus on "Delete" |
 | `dialog.form` | Rules from `ui-ux-form`; primary button = verb + noun | "OK" |
 | `dialog.confirm` | Title = question with the object, text = consequence with count/names, buttons "Delete record" / "Cancel" | "Are you sure?" + Yes/No |
-| `dialog.busy` | Not closable during the action, button shows progress | Cancel still deletes |
+| `dialog.busy` | The primary button shows progress and ignores a second click; the dialog does not close by itself while the action runs. Escape and Cancel stay available: they stop the action if it can still be stopped (nothing is saved) or say that it is already being done; never disabled without a word | Cancel closes the dialog while the action quietly continues; Escape and Cancel silently disabled |
 | `dialog.error` | Error inside the dialog, dialog stays open, input stays | Dialog closes, error gone |
 | `dialog.nested` | Follow-up from a dialog only for discard/delete; sits visibly on top | Second dialog underneath |
 | `dialog.close` | Escape and Cancel close; focus back to the trigger or a neighbour | Focus at the top of the page |

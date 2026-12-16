@@ -38,6 +38,20 @@ Decision, top to bottom, the first "yes" wins:
 | 4. Would a mistake be serious? | `action.confirm`: consequence with object, count, names **before** confirming |
 | 5. Worst case catastrophic and rare (delete permanently, send to an external office)? | Multi-layered: confirmation + log; `action.confirmTyped` (type the name) only here |
 
+**`action.deactivate` in detail** (question 2):
+
+- While anything still points to the object, the menu offers only "Deactivate …"; no greyed-out
+  "Delete". Next to it, visible on screen (not only in a tooltip), the reason with the count and a
+  link to the references: "Used in 312 bookings and 3 reports. Show where it is used".
+- Deactivated means: not offered for anything new; everything existing keeps working and keeps
+  showing it, marked "(inactive)" in text.
+- Deactivating is reversible, so it needs no confirmation; the success names the object and offers
+  undo (`action.success`, `action.undo`).
+- The way back is always there: "Reactivate …" on the inactive object, with its own specific
+  confirmation ("Cost centre 4711 Marketing is active again.").
+- "Delete" appears only when nothing points to it any more, and then follows questions 3 to 5. The
+  backend checks the references again at delete time.
+
 Also: frequent action → keep it light; user in flow (data entry, writing) → do not interrupt
 with a modal. Do not add artificial waiting times.
 

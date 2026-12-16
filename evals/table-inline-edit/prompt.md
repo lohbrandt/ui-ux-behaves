@@ -8,4 +8,7 @@ Our "Time entries" grid lets team leads edit hours directly in the cells. When a
 and nobody knows which cell was meant when several are wrong. Rows can also be expanded to show
 the breakdown per task, but only by clicking anywhere on the row.
 
+To keep the grid compact, the designer wants to mark wrong cells with a red border only, no text,
+and to revert a wrong cell to its old value when the person leaves it.
+
 Specify inline editing, cell errors and expanding rows. Numbered acceptance criteria.
