@@ -104,7 +104,8 @@ task. A local judge alone saves very little, but cutting paid runs saves a lot. 
    after a model change.
 3. **Reuse the baseline.** When a round changes only skill files, and not prompts or rubrics, the
    runs without the plugin cannot change. Run those cases with `--ablation none` and score them
-   against the last runs without the plugin, which saves about 40 %. A changed prompt or rubric, or a
+   against the last runs without the plugin, which saves about 40 % (`tools/scorecard.py` keeps the
+   earlier baseline arm when the newer result file has none). A changed prompt or rubric, or a
    new model, needs a fresh baseline.
 4. **Local first.** Before any paid run, the local Ollama model (M5 Max) checks the change: it
    checks the diff, the rubric criteria against the rule, and the gold, defect and trivial probe
