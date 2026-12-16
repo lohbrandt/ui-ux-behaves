@@ -19,10 +19,18 @@ Run it with `claude plugin eval` and `tools/scorecard.py` (section "Running").
 
 | Source | What this scheme takes from it |
 |---|---|
-| SkillsBench (Li et al., 2026; authors from Stanford, UC Berkeley, CMU, Columbia, Duke, Oxford, UT Austin and others; [arXiv 2602.12670](https://arxiv.org/abs/2602.12670), tasks and skills on [GitHub](https://github.com/benchflow-ai/skillsbench)) | Paired runs with and without skills; pass rate, **skill lift** Δ and **normalized gain** g reported together; 5 runs per task; negative-lift tasks are a finding, not noise (16 of 84 tasks); focused skills beat exhaustive ones (“comprehensive” skills: −2.9 pp); self-written skills give no gain, so cases are written by people |
+| SkillsBench (Li et al., 2026; led by BenchFlow and UC Berkeley, 78 authors, among them 3 from Stanford and others from CMU, Oxford, Princeton, UT Austin and more; [arXiv 2602.12670](https://arxiv.org/abs/2602.12670), tasks and skills on [GitHub](https://github.com/benchflow-ai/skillsbench)) | Paired runs with and without skills; pass rate, **skill lift** Δ and **normalized gain** g reported together; 5 runs per task; negative-lift tasks are a finding, not noise (16 of 84 tasks); focused skills beat exhaustive ones (“comprehensive” skills: −2.9 pp); self-written skills give no gain, so cases are written by people |
 | Evaluating Skills, Not Just Agents (NVIDIA, 2026; [arXiv 2608.20614](https://arxiv.org/abs/2608.20614)) | Skill lift as the main signal; static quality scores barely predict live lift (ρ ≈ 0), so file checks are hygiene, not quality; lift shrinks as the base model gets stronger, so re-measure the baseline on every model change; many visible skills make routing worse, so triggering is measured on its own |
 | From Anatomy to Smells: SKILL.md (2026; [arXiv 2607.01456](https://arxiv.org/abs/2607.01456)) | 99 % of real SKILL.md files have at least one authoring smell; static lint is useful but not a score |
 | Agreement Without Alignment (2026; [arXiv 2610.13303](https://arxiv.org/abs/2610.13303)) | Sharpening a rubric raises agreement between LLM judges but not with human experts; a small set of human labels decides. Hence grader agreement is measured against a second, independent grader, preferably a person |
+| The Shelf Life of LLM Findings (Queen & Zou, Stanford, 2026; [arXiv 2612.14811](https://arxiv.org/abs/2612.14811)) | 78 % of 50 published LLM findings expired or weakened within two years, but judge **self-preference grew** (≈ 2.4× the original effect) and swapping answer order flipped 62.5 % of verdicts. Hence: name the model, judge model and date with every result; the second grader is not a Claude model |
+| The Coin Flip Judge? (Yagubyan, 2026; [arXiv 2606.13685](https://arxiv.org/abs/2606.13685)) | Identical repeated judging flips 13.6 % of pairwise verdicts; about 11 samples recover a stable majority. Hence the judge-vote split rate |
+| Reliability without Validity (Norman, Rivera, Hughes, UC Berkeley, 2026; [arXiv 2606.19544](https://arxiv.org/abs/2606.19544)) | Raw agreement overstates chance-corrected κ by 33–41 pp; high test–retest stability can hide position bias. Hence κ, not raw agreement, and stability measured next to validity |
+| A Judge Should Know What Changed (Chen et al., 2026; [arXiv 2608.24419](https://arxiv.org/abs/2608.24419)) | Judges are far more invariant than sensitive: a minimal edit that breaks the construct often keeps the verdict. Hence the **defect probes** |
+| Agentic Benchmark Checklist (Zhu et al. with Liang, Stanford; Zaharia, Berkeley; Kang, UIUC; NeurIPS 2025; [arXiv 2507.02825](https://arxiv.org/abs/2507.02825)) | Benchmark flaws overstate results by up to 40 %; a do-nothing agent scored 38 % on τ-bench. Hence **gold probes** (the task can be passed) and **trivial probes** (a generic answer cannot) |
+| Demystifying Agent Skills (Jiang et al., Princeton, Stanford and others, 2026; [arXiv 2608.14036](https://arxiv.org/abs/2608.14036)) | Skills help through procedural anchoring, but add a failure of their own: loaded and then ignored or misapplied (10 % of skill runs vs. 0.8 %). Hence “fired, answer failed” |
+| Measuring what matters (Koyejo, Truong et al., Stanford HAI, COLM 2026; [arXiv 2605.17173](https://arxiv.org/abs/2605.17173), [Stanford Report](https://news.stanford.edu/stories/2026/09/ai-benchmarking-measurement-research)) | Across 56 benchmarks, scores often do not measure the property they are named after. Hence every case names its behave keys, and probes check that the rubric tracks the rule, not the wording |
+| Who Validates the Validators? (Shankar et al., UC Berkeley, UIST 2024; [DOI](https://doi.org/10.1145/3654777.3676450)) | Criteria drift: people only find their criteria while grading real outputs. Hence rubrics are fixed after reading real answers and changed in their own commits |
 | HELM (Liang et al., Stanford CRFM, 2022; [arXiv 2211.09110](https://arxiv.org/abs/2211.09110)) | Holistic evaluation: several metrics side by side (accuracy, robustness, efficiency …) and a scenario × metric grid instead of one number |
 | Hake (1998), normalized gain | g = (post − pre) / (1 − pre) |
 | Landis & Koch (1977) | κ ≥ 0.61 reads as “substantial” agreement |
@@ -41,9 +49,12 @@ Run it with `claude plugin eval` and `tools/scorecard.py` (section "Running").
 - **Trigger grader**: `graders/skill.md`, a `tool_used: Skill` check. Under ablation the CLI marks
   it *with-only*: it reports whether the skill fired and is left out of the score. That is exactly
   what the triggering metrics need.
+- **Probe**: a case `evals/probe-<case>-<kind>/` that makes the agent repeat a fixed answer and
+  grades it with a copy of `<case>`'s rubric. It tests the judge, not the skill (section 4).
 - **`evals/scorecard.json`**: one entry per case: whether a skill should fire (`expect`), which
   sub-skill (`skill`), which behave keys it tests (`keys`), its kind (`core`, `edge`, `negative`,
-  `near-miss`) and the contexts it covers (`contexts`). The prompt frontmatter cannot hold these
+  `near-miss`) and the contexts it covers (`contexts`); for a probe, `expect: probe`, the case it
+  probes (`probe_of`) and its kind (`probe`). The prompt frontmatter cannot hold these
   fields, so they live here. The same file holds the thresholds and which of them are gates.
 
 ## 1 Functionality
@@ -55,12 +66,14 @@ Run it with `claude plugin eval` and `tools/scorecard.py` (section "Running").
 | **Skill lift** (gate) | Δ = P_with − P_without, per case, then the mean over cases | both arms | suite mean ≥ +15 pp |
 | Worst case lift (gate) | min over cases of Δ | both arms | ≥ −20 pp |
 | Normalized gain | g = Δ / (1 − P_without); undefined when P_without = 1 | both arms | report only |
+| Fired, answer failed | with-arm runs where the expected sub-skill fired and the answer failed / runs where it fired | trigger grader + pass, `with` arm | ≤ 20 % (report) |
 
 Read Δ and g together: 90 → 95 % and 10 → 55 % both give g = 0.5. The suite threshold of +15 pp
 follows the average SkillsBench lift for curated skills (+16.6 pp). The worst-case threshold allows
 one unlucky run out of five; a case that stays below it is a finding: the skill gives conflicting or
 superfluous guidance for that request, or the model already knows it (then the case or the rule can
-go). Intervals: Wilson for pass rates, normal approximation for Δ (runs pooled).
+go). “Fired, answer failed” separates a skill that loaded and was ignored or misapplied from one that
+never loaded: the first is a wording problem in the skill, the second a triggering problem. Intervals: Wilson for pass rates, normal approximation for Δ (runs pooled).
 
 ## 2 Triggering
 
@@ -104,6 +117,36 @@ that must not be dismissible, a conflict, offline. The second grader is a person
 20 verdicts, drawn across cases. κ below 0.6 means the rubric is ambiguous: rewrite the criteria
 before trusting any lift number.
 
+The judge is a Claude model (`--judge-model`, default haiku), so it shares a family with the model
+under test, and judges increasingly prefer answers like their own (“Shelf Life”). Therefore the
+second grader is a person or a model from another provider, never another Claude model; write who
+graded into the sheet's `second_grader` column. The script warns when it names a Claude model, and
+when a result file does not name its judge model or uses the model under test as judge.
+
+### Judge checks
+
+| Metric | Formula | Data | Threshold |
+|---|---|---|---|
+| **Judge sensitivity** (gate) | defect and trivial probe runs that fail / all defect and trivial probe runs | `probe-*` cases | ≥ 90 % |
+| **Gold probes pass** (gate) | gold probe runs that pass / gold probe runs | `probe-*` cases | ≥ 80 % |
+| Judge vote splits | LLM verdicts whose independent judge votes disagree / verdicts with votes | judge votes in the result file | ≤ 20 % (report) |
+
+Each probed case gets three probes that make the agent repeat a fixed answer, graded by a copy of
+the case's rubric:
+
+- **gold**: an answer that meets every criterion. It must pass, or the rubric asks for the impossible.
+- **defect**: the gold answer with rules broken where it matters (a vanishing error toast, a kept
+  “Are you sure?”, one empty state for everything). It must fail, or the judge reads the wording, not
+  the rule.
+- **trivial**: a generic answer (“clear feedback, accessible, consistent”). It must fail, or the
+  rubric rewards talk.
+
+Five cases are probed today (`status-save`, `form-validation`, `action-undo`, `table-states`,
+`dialog-delete`, one per main sub-skill). When a probe goes wrong, fix the rubric before reading any
+lift. `claude plugin eval` samples the judge several times and takes the majority; where the result
+file carries those votes, the script reports how often they split. A high split rate means the
+verdict depends on luck: sharpen the criteria or raise the runs.
+
 ## 5 Application
 
 The first four dimensions measure the *answer* (a spec, acceptance criteria, a review). This one
@@ -134,8 +177,9 @@ better by itself.
 
 ## Gates
 
-`scorecard.json` lists the gates: suite lift, worst-case lift, recall, false trigger rate and grader
-agreement. `tools/scorecard.py --gate` exits with 1 when a measured gate fails (add `--strict` to
+`scorecard.json` lists the gates: suite lift, worst-case lift, recall, false trigger rate, grader
+agreement, judge sensitivity and gold probes. The two probe gates come first in reading order: a judge
+that passes defective answers or fails gold ones makes every lift number meaningless. `tools/scorecard.py --gate` exits with 1 when a measured gate fails (add `--strict` to
 also fail on an unmeasured gate). Breadth, depth, application and cost are reported and tracked, not
 gated, until the catalogue has grown.
 
@@ -154,7 +198,8 @@ claude plugin eval . --tag negative --ablation none --runs 5 --json evals/result
 python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
   --out evals/results/scorecard.md --json evals/results/scorecard.json --gate
 
-# 4. Grader agreement: export, let a person fill `second_pass` (1 or 0), read it back
+# 4. Grader agreement: export, let a person (or a non-Claude model) fill `second_pass` (1 or 0)
+#    and `second_grader` (who graded), read it back
 python3 tools/scorecard.py evals/results/positive.json --export-labels evals/results/labels.csv
 python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
   --labels evals/results/labels.csv
@@ -163,7 +208,12 @@ python3 tools/scorecard.py evals/results/positive.json evals/results/negative.js
 python3 tools/scorecard.py evals/results/positive.json --usability path/to/sessions.csv
 ```
 
-Step 1 also runs the negative cases; that is harmless and only costs their baseline arm.
+Step 1 also runs the negative cases and the probes; that is harmless and only costs their baseline
+arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --json
+evals/results/probes.json`, then pass that file to the scorecard as well.
+
+Note the model and the judge model with every result (`--model`, `--judge-model`); the scorecard
+prints both when the result file carries them. Findings about models and judges age within months.
 `evals/results/` is ignored by git. Without result files the script still measures breadth, depth
 and size.
 
@@ -179,4 +229,8 @@ and it shrinks when the model gets better on its own.
    `scorecard.json` with its keys, kind and contexts. The script warns about cases without an entry.
 3. Per sub-skill at least one `edge` case and one near-miss negative.
 4. Rubrics: four to six numbered, observable criteria, each traceable to a rule in the skill; no
-   criterion that only restates the prompt.
+   criterion that only restates the prompt. Write them after reading about ten real answers (with
+   and without the plugin), not before, and change them in commits of their own, so that a lift
+   change can be traced to the rubric or to the skill.
+5. Probes: when a rubric changes, update its probe copies (`probe-<case>-*/graders/criteria.md`).
+   Add probes for a case whose lift looks too good or too bad to be true.

@@ -78,8 +78,8 @@ Negative cases (`evals/neg-*`) check that the suite stays out of requests it has
 about. Run them with `claude plugin eval .`; it compares against a run without the plugin.
 
 `evals/README.md` defines how the skills are measured: skill lift with and without the plugin,
-trigger recall and false triggers, coverage of the behave catalogue, rubric depth and grader
-agreement, usability of the screens built with it, and cost, each with formula, data source and
+trigger recall and false triggers, coverage of the behave catalogue, rubric depth, grader
+agreement and checks of the LLM judge itself (gold, defective and trivial probe answers), usability of the screens built with it, and cost, each with formula, data source and
 threshold, grounded in SkillsBench and related research. `tools/scorecard.py` turns the eval
 results into that scorecard and can act as a gate in CI.
 

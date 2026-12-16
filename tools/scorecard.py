@@ -4,7 +4,8 @@
 Turns the output of `claude plugin eval` (aggregate-result.json) into the metrics defined in
 evals/README.md: functionality (pass rate, skill lift, normalized gain), triggering (recall,
 false trigger rate, precision), breadth (behave-key, sub-skill and context coverage), depth
-(rubric points, edge-case share, grader agreement), application (usability sessions) and cost.
+(rubric points, edge-case share, grader agreement), judge checks (probes with a gold, a defective
+and a trivial answer; judge vote splits), application (usability sessions) and cost.
 
 This is a maintainer tool. The plugin itself does not load or run it. Python 3.9+, standard
 library only.
@@ -139,6 +140,8 @@ def load_results(paths):
         meta.append({
             "file": str(p),
             "claudeVersion": data.get("claudeVersion"),
+            "model": data.get("model") or (data.get("suite") or {}).get("model"),
+            "judgeModel": data.get("judgeModel") or (data.get("suite") or {}).get("judgeModel"),
             "startedAt": data.get("startedAt"),
             "ablation": (data.get("suite") or {}).get("ablation"),
             "partial": data.get("partial"),
@@ -222,7 +225,7 @@ def triggering(cfg, results):
     tp = fn = fp = tn = 0
     per_case = []
     for name, meta in cfg["cases"].items():
-        if name not in results:
+        if name not in results or meta.get("expect") not in ("fire", "silent"):
             continue
         w, _ = split_arms(results[name])
         w, _ = ok_runs(w)
@@ -291,11 +294,132 @@ def depth(cfg, evals_dir):
     }
 
 
+def fired_not_applied(cfg, results):
+    """Positive cases, with arm: runs where the expected skill fired but the answer still failed.
+
+    "Demystifying Agent Skills" (2026) finds a skill-specific failure: the skill loads but is
+    ignored or misapplied. Lift alone hides it, because those runs look like baseline failures.
+    """
+    tg = cfg["trigger_grader"]
+    fired = failed_fired = unfired_passed = unfired = 0
+    per_case = []
+    for name, meta in cfg["cases"].items():
+        if meta.get("expect") != "fire" or name not in results:
+            continue
+        w, _ = ok_runs(split_arms(results[name])[0])
+        f = ff = 0
+        for r in w:
+            g = grader(r, tg)
+            if g is None:
+                continue
+            if g.get("passed"):
+                f += 1
+                ff += not r.get("passed")
+            else:
+                unfired += 1
+                unfired_passed += bool(r.get("passed"))
+        fired += f
+        failed_fired += ff
+        if ff:
+            per_case.append({"case": name, "fired": f, "fired_but_failed": ff})
+    return {
+        "fired": fired, "fired_but_failed": failed_fired,
+        "rate": failed_fired / fired if fired else None,
+        "rate_ci": wilson(failed_fired, fired),
+        "not_fired": unfired, "not_fired_but_passed": unfired_passed,
+        "cases": per_case,
+    }
+
+
+def probe_checks(cfg, results):
+    """Judge validity from probe cases: the agent repeats a fixed answer, the case's rubric grades it.
+
+    gold    must pass (the rubric can be met),
+    defect  must fail (one rule broken: the judge notices a change that matters),
+    trivial must fail (a generic answer without the rules does not pass).
+    """
+    kinds = {"gold": [0, 0], "defect": [0, 0], "trivial": [0, 0]}
+    rows = []
+    for name, meta in cfg["cases"].items():
+        if meta.get("expect") != "probe" or name not in results:
+            continue
+        runs, _ = ok_runs(split_arms(results[name])[0])
+        k = sum(1 for r in runs if r.get("passed"))
+        kind = meta.get("probe")
+        if kind in kinds:
+            kinds[kind][0] += k
+            kinds[kind][1] += len(runs)
+        expected_pass = kind == "gold"
+        wrong = (len(runs) - k) if expected_pass else k
+        rows.append({"case": name, "of": meta.get("probe_of"), "probe": kind,
+                     "passed": k, "runs": len(runs), "wrong": wrong})
+    g, d, t = kinds["gold"], kinds["defect"], kinds["trivial"]
+    bad_k, bad_n = d[1] - d[0] + t[1] - t[0], d[1] + t[1]
+    return {
+        "gold_pass": g[0] / g[1] if g[1] else None, "gold_pass_ci": wilson(*g),
+        "defect_caught": (d[1] - d[0]) / d[1] if d[1] else None,
+        "trivial_caught": (t[1] - t[0]) / t[1] if t[1] else None,
+        "sensitivity": bad_k / bad_n if bad_n else None, "sensitivity_ci": wilson(bad_k, bad_n),
+        "cases": rows,
+    }
+
+
+def _vote(v):
+    """One judge vote as True/False, whatever shape the CLI uses."""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return v >= 0.5
+    if isinstance(v, str):
+        u = v.strip().upper()
+        return True if u.startswith("PASS") else False if u.startswith("FAIL") else None
+    if isinstance(v, dict):
+        for k in ("passed", "pass", "verdict", "vote", "score"):
+            if k in v:
+                return _vote(v[k])
+    return None
+
+
+def judge_votes(cfg, results):
+    """Share of LLM-grader verdicts whose independent judge votes disagree.
+
+    `claude plugin eval` samples the judge several times and takes the majority. A split vote
+    means the verdict would have flipped with a different sample (13.6 % of pairwise verdicts in
+    "The Coin Flip Judge?", 2026). Measured only where the result file carries the votes.
+    """
+    split = total = 0
+    per_case = {}
+    for name, meta in cfg["cases"].items():
+        if name not in results or meta.get("expect") not in ("fire", "probe"):
+            continue
+        names = llm_grader_names(results[name])
+        w, b = split_arms(results[name])
+        for r in ok_runs(w)[0] + ok_runs(b)[0]:
+            for gname in names:
+                g = grader(r, gname) or {}
+                raw = g.get("judge_votes", g.get("judgeVotes", g.get("votes")))
+                if not isinstance(raw, list) or len(raw) < 2:
+                    continue
+                votes = [x for x in (_vote(v) for v in raw) if x is not None]
+                if len(votes) < 2:
+                    continue
+                total += 1
+                if len(set(votes)) > 1:
+                    split += 1
+                    per_case[name] = per_case.get(name, 0) + 1
+    return {"verdicts": total, "split": split, "rate": split / total if total else None,
+            "cases": sorted(per_case.items(), key=lambda x: -x[1])}
+
+
+SAME_FAMILY = re.compile(r"claude|haiku|sonnet|opus|fable|anthropic", re.I)
+
+
 def export_labels(cfg, results, path):
     """Sheet for a second, independent grader (a person or another judge model)."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["case", "run", "grader", "judge_pass", "judge_explanation", "trace", "second_pass"])
+        w.writerow(["case", "run", "grader", "judge_pass", "judge_explanation", "trace", "second_pass",
+                    "second_grader"])
         for name, meta in cfg["cases"].items():
             if meta.get("expect") != "fire" or name not in results:
                 continue
@@ -308,19 +432,21 @@ def export_labels(cfg, results, path):
                         continue
                     w.writerow([name, i, gname, int(bool(g.get("passed"))),
                                 (g.get("explanation") or "").replace("\n", " "),
-                                r.get("tracePath", ""), ""])
+                                r.get("tracePath", ""), "", ""])
 
 
 def agreement(path):
-    a, b = [], []
+    a, b, who = [], [], set()
     with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             s = (row.get("second_pass") or "").strip()
             if s in ("0", "1"):
                 a.append(row["judge_pass"].strip() == "1")
                 b.append(s == "1")
+                who.add((row.get("second_grader") or "").strip() or "unnamed")
     kappa, raw = cohen_kappa(a, b)
-    return {"n": len(a), "kappa": kappa, "raw_agreement": raw}
+    return {"n": len(a), "kappa": kappa, "raw_agreement": raw, "second_graders": sorted(who),
+            "same_family": sorted(w for w in who if SAME_FAMILY.search(w))}
 
 
 def usability(path):
@@ -409,6 +535,9 @@ def build(args):
     agr = agreement(args.labels) if args.labels else None
     usa = usability(args.usability) if args.usability else None
     cs = cost(cfg, results, func["lift"])
+    fna = fired_not_applied(cfg, results)
+    pr = probe_checks(cfg, results)
+    jv = judge_votes(cfg, results)
     st = static_footprint(ROOT)
 
     dirs = set(case_dirs(evals_dir))
@@ -424,6 +553,16 @@ def build(args):
     for m in meta:
         if m.get("partial"):
             warnings.append(f"{m['file']} is partial ({m.get('partialReason')}).")
+    for m in meta:
+        if not m.get("judgeModel"):
+            warnings.append(f"{m['file']} does not name its judge model; note it with the result (findings about judges age fast).")
+        elif m.get("model") and m["judgeModel"] == m["model"]:
+            warnings.append(f"{m['file']}: the judge model is the model under test ({m['model']}); judges prefer their own answers.")
+    if agr and agr["same_family"]:
+        warnings.append("The second grader (" + ", ".join(agr["same_family"]) + ") is from the same model family as the judge; "
+                        "kappa then measures agreement among Claude models, not validity. Prefer a person or another provider.")
+    if results and pr["gold_pass"] is None:
+        warnings.append("No probe results: judge sensitivity is not measured (run the `probe` cases).")
     if results and not any(m.get("ablation") == "with-without" for m in meta):
         warnings.append("No result file ran with the baseline arm (--ablation with-without), so lift cannot be measured.")
 
@@ -442,6 +581,10 @@ def build(args):
         ("edge_share_min", "Edge-case share", dp["edge_share"], "min", lambda x: fmt(x, True)),
         ("rubric_points_min", "Rubric points (smallest case)", dp["rubric_points_min"], "min", lambda x: fmt(x, digits=0)),
         ("kappa_min", "Grader agreement (Cohen's kappa)", agr["kappa"] if agr else None, "min", fmt),
+        ("judge_sensitivity_min", "Judge sensitivity (defect and trivial probes fail)", pr["sensitivity"], "min", lambda x: fmt(x, True)),
+        ("gold_pass_min", "Gold probes pass", pr["gold_pass"], "min", lambda x: fmt(x, True)),
+        ("judge_split_max", "Judge vote splits", jv["rate"], "max", lambda x: fmt(x, True)),
+        ("fired_not_applied_max", "Skill fired, answer failed", fna["rate"], "max", lambda x: fmt(x, True)),
         ("cost_per_lift_point_max_usd", "Extra cost per lift point (USD)", cs["cost_per_lift_point"], "max", lambda x: fmt(x, digits=4)),
         ("skill_lines_max", "Longest SKILL.md body (lines)", max_lines, "max", lambda x: fmt(x, digits=0)),
         ("task_success_min", "Usability: task success (with)", usa_with.get("task_success"), "min", lambda x: fmt(x, True)),
@@ -459,7 +602,8 @@ def build(args):
     data = {
         "meta": meta, "functionality": {"suite": func, "cases": func_rows},
         "triggering": {"suite": trig, "cases": trig_rows}, "breadth": br, "depth": dp,
-        "agreement": agr, "usability": usa, "cost": cs, "static": st,
+        "agreement": agr, "probes": pr, "judge_votes": jv, "fired_not_applied": fna,
+        "usability": usa, "cost": cs, "static": st,
         "checks": verdicts, "warnings": warnings,
     }
     return data
@@ -470,7 +614,8 @@ def render(d):
     a = L.append
     a("# UI/UX Behaves: skill scorecard\n")
     for m in d["meta"]:
-        a(f"- Source: `{m['file']}` (Claude Code {m.get('claudeVersion')}, {m.get('startedAt')}, ablation {m.get('ablation')})")
+        a(f"- Source: `{m['file']}` (Claude Code {m.get('claudeVersion')}, model {m.get('model') or 'n/a'}, "
+          f"judge {m.get('judgeModel') or 'n/a'}, {m.get('startedAt')}, ablation {m.get('ablation')})")
     if not d["meta"]:
         a("- Source: no eval results given; only the static parts (breadth, depth, footprint) are measured.")
     a("")
@@ -502,6 +647,14 @@ def render(d):
               f"{fmt(r['pass_without'], True)} | {fmt_pp(r['lift'])} | {fmt(r['gain'])} |")
         a("")
 
+    n = d["fired_not_applied"]
+    a(f"Skill fired but the answer failed: {n['fired_but_failed']} of {n['fired']} runs "
+      f"({fmt(n['rate'], True)}{fmt_ci(*n['rate_ci'])}). Skill did not fire but the answer passed: "
+      f"{n['not_fired_but_passed']} of {n['not_fired']} runs.")
+    if n["cases"]:
+        a("Cases: " + ", ".join(f"{c['case']} ({c['fired_but_failed']}/{c['fired']})" for c in n["cases"]) + ".")
+    a("")
+
     t = d["triggering"]["suite"]
     a("## 2 Triggering\n")
     a(f"Recall {fmt(t['recall'], True)}{fmt_ci(*t['recall_ci'])}, false trigger rate "
@@ -530,9 +683,30 @@ def render(d):
       f"{fmt(p['rubric_points_min'], digits=0)}. Edge-case share {fmt(p['edge_share'], True)}.")
     g = d["agreement"]
     if g:
-        a(f"Second grader on {g['n']} verdicts: Cohen's kappa {fmt(g['kappa'])}, raw agreement {fmt(g['raw_agreement'], True)}.")
+        a(f"Second grader ({', '.join(g['second_graders']) or 'unnamed'}) on {g['n']} verdicts: Cohen's kappa "
+          f"{fmt(g['kappa'])}, raw agreement {fmt(g['raw_agreement'], True)}.")
     else:
         a("Grader agreement: not measured (export a sheet with --export-labels, fill `second_pass`, pass it with --labels).")
+    a("")
+
+    a("")
+    pr = d["probes"]
+    a("### Judge checks\n")
+    a(f"Probes: gold answers pass {fmt(pr['gold_pass'], True)}{fmt_ci(*pr['gold_pass_ci'])}; defective answers fail "
+      f"{fmt(pr['defect_caught'], True)}, trivial answers fail {fmt(pr['trivial_caught'], True)} "
+      f"(sensitivity {fmt(pr['sensitivity'], True)}{fmt_ci(*pr['sensitivity_ci'])}).")
+    jv = d["judge_votes"]
+    if jv["verdicts"]:
+        a(f"Judge votes split on {jv['split']} of {jv['verdicts']} verdicts ({fmt(jv['rate'], True)}).")
+    else:
+        a("Judge vote splits: not measured (the result files carry no per-verdict votes).")
+    wrong = [r for r in pr["cases"] if r["wrong"]]
+    if wrong:
+        a("")
+        a("| Probe | Of case | Kind | Passed / runs |")
+        a("|---|---|---|---|")
+        for r in wrong:
+            a(f"| {r['case']} | {r['of']} | {r['probe']} | {r['passed']} / {r['runs']} |")
     a("")
 
     a("## 5 Application (usability sessions)\n")
