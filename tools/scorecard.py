@@ -146,6 +146,14 @@ def load_results(paths):
             "costUsd": data.get("costUsd"),
         })
         for c in data.get("cases", []):
+            old = cases.get(c["name"])
+            arms = c.get("arms") or {}
+            if old and not any(n != "with" and runs for n, runs in arms.items()):
+                # A with-only re-run (--ablation none) keeps the earlier baseline arm, so a round
+                # that changed only skill files does not pay for the runs without the plugin again.
+                base = {n: r for n, r in (old.get("arms") or {}).items() if n != "with"}
+                if base:
+                    c = {**c, "arms": {**arms, **base}}
             cases[c["name"]] = c
     return cases, meta
 
