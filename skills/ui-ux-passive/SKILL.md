@@ -1,6 +1,6 @@
 ---
 name: ui-ux-passive
-description: System feedback without user action. Use when loading, saving, status, hints, error messages, notifications, toasts, live announcements, stale data, conflicts during concurrent editing, missing permissions or offline states are planned, written or reviewed.
+description: System feedback without user action. Use when loading, saving, status, hints, error messages, notifications, toasts, live announcements, stale data, conflicts during concurrent editing, missing permissions or offline states are planned, written or reviewed, or when a signal relies on sound, colour or vibration, or help, sign-in or verification relies on a phone call or a picture puzzle.
 ---
 
 # Feedback (passive)
@@ -34,6 +34,8 @@ happened, why in plain words, what to do now, what is kept.
 | `status.conflict` | Show field by field what changed; never overwrite silently | Last write wins |
 | `status.offline` | Say what stays local and when it will be transferred; retry automatically | Data gone |
 | `status.tag` | Status as a tag with text, colour only in addition | Colour alone |
+| `signal.redundant` | **Never one sense alone.** Every signal that matters is visible on screen as text or a shape, at the object or in the bell. Sound, vibration and a screen flash are extra channels: each can be switched on or off per person in the personal settings, separately for incoming calls or messages, due deadlines and finished long tasks; remembered on the server. Defaults: on-screen always, vibration on where the device has it, sound off (masters group 5). Colour never carries meaning alone (text, icon or pattern too), and nothing is said only by motion. A call or message that rings also shows a visible, lasting notice until it is seen | A beep as the only sign that an upload finished; a ringing call with no visible notice; red or green as the only difference; vibration that cannot be switched off or on per kind |
+| `contact.textRoute` | **Help and access never need one sense alone.** Wherever the screen offers to reach a person (support, counselling, "Ask a person"), there is a way without hearing or speaking (chat, contact form, email, text relay) next to the phone number, with the expected answer time. Sign-in and verification work without a voice call (code by text message, email or app) and without a picture puzzle (no image-only or audio-only CAPTCHA; use a check that needs neither, WCAG 3.3.8). Video calls offer live captions and chat. Each person can save a preferred way to be contacted ("Contact me by: text, email, phone") and the team sees it before calling | "Call our hotline" as the only help; verification code only by voice call; image CAPTCHA with an audio-only alternative; appointments that can only be booked by phone |
 
 **Which form?** At the object (field, row, area) before page hint before toast. Modal only when the
 user must decide (`ui-ux-dialog`). A hint that blocks an action is `action.blocked` (`ui-ux-active`).
@@ -41,6 +43,9 @@ user must decide (`ui-ux-dialog`). A hint that blocks an action is `action.block
 **Bell or (i)?** The bell (`notice.*`) holds what concerns the person: notifications, deadlines,
 tasks, the same on every page. The (i) (`hint.*`) holds the context of the current page: dismissed
 hints and suggestions. Status, errors and locks belong to neither; they stay at the object.
+
+**Seeing and hearing:** `signal.redundant` and `contact.textRoute` make sure nothing reaches the
+person by one sense only; why and research: `../ui-ux/references/seeing-and-hearing.md`.
 
 ## Accessibility
 
@@ -74,6 +79,7 @@ hints and suggestions. Status, errors and locks belong to neither; they stay at 
 - Video, sound, stories or carousels that keep playing by default while the person writes; they
   pause as soon as a text field gets focus, unless the person chose otherwise (`media.pauseOnInput`,
   `ui-ux-form`).
+- A sound, a colour or a vibration as the only signal; help or verification only by phone.
 
 ## Checklist
 
@@ -86,6 +92,8 @@ hints and suggestions. Status, errors and locks belong to neither; they stay at 
 - [ ] Hint (information, tip, explanation) with "×" directly on it, remembered per person on the server; no "×" only for status, error or lock, each with a way out?
 - [ ] Dismissed hints in the (i) of the page; ticker pausable and off with reduced motion (`hint.collect`, `hint.ticker`)?
 - [ ] New notifications as count and one polite announcement; bell panel with focus and Escape; deadlines at most once a day (`notice.*`)?
+- [ ] Every signal visible on screen; sound, vibration and flash switchable per person and kind (`signal.redundant`)?
+- [ ] Help, sign-in and verification possible without a phone call and without a picture puzzle; preferred contact way saved (`contact.textRoute`)?
 
 Heuristics (`../ui-ux/references/masters.md`): H1 system status, H7 dismissible page hints that stay dismissed ("×" directly, remembered per person, collected in the (i) of the page), H9 notice with a way out.
 

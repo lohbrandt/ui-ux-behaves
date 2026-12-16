@@ -1,6 +1,6 @@
 ---
 name: ui-ux-form
-description: Forms and input fields. Use when a form, input mask, field or toggle is created or reviewed, when validation, required fields, error messages, warnings, unsaved changes, autosave or submitting are involved, or when a comment, reply or chat field sits next to a video, audio or other media that plays; for date fields also ui-ux-date.
+description: Forms and input fields. Use when a form, input mask, field or toggle is created or reviewed, when validation, required fields, error messages, warnings, unsaved changes, autosave or submitting are involved, when a comment, reply or chat field sits next to a video, audio or other media that plays, or when people add images, video, audio or voice messages (image descriptions, alt text, captions, transcripts); for date fields also ui-ux-date.
 ---
 
 # Forms
@@ -96,6 +96,35 @@ would without the field.
    off for everyone who never touched it and can be switched off again in the same places.
 6. On a phone, the same holds when the on-screen keyboard opens.
 
+## Adding images, video and audio
+
+Whoever adds media also makes it usable for people who cannot see or hear it. The screen asks for
+that **at the media, while it is added**, not at the end of the flow and not behind "Advanced
+settings". Why and research: `../ui-ux/references/seeing-and-hearing.md`.
+
+| Key | Rule | Trap |
+|---|---|---|
+| `media.altText` | **Describe at the image, in the same step.** When an image is added (upload, paste, camera), a field "Image description" sits directly at its preview, one per image, visible without opening anything, before the person moves on; it is on for everyone. A one-line hint says what to write ("What in the picture matters for this post?") with a link to examples. A choice "Decorative, no description needed" marks it `alt=""`. An automatic suggestion is offered by a button "Suggest a description", is marked as a suggestion and is edited by the person; it is never prefilled or published unchecked. The field is optional and never blocks posting. If an image has no description when the person posts, one calm inline reminder appears in the composer with "Add description" and "Post without" (on by default; "Remind me about image descriptions" can be switched off in the personal settings, remembered per person). The author sees which of their images have a description ("ALT" tag) and can add or edit it after posting; anyone can open it ("Show description") | The description offered only on the last screen, in "Advanced settings" or as an opt-in in the accessibility settings; automatic text prefilled and posted unchecked; the file name as description; a modal that blocks posting; no way to add the description after posting |
+| `media.captions` | **Speech gets captions, audio gets a transcript, checked by the person who adds them.** When a video with speech is added, captions are created as a draft in the same step and shown for review with easy correction ("Check captions"); the person can also upload a caption file. Captions name the speaker when it is not obvious and the sounds that matter in brackets ("[door slams]", "[laughter]", "[music stops]"). Audio-only content (voice message, podcast, recorded call) gets a transcript next to the player. Captions are separate text (closed captions), not burnt into the picture. On playback a "Captions" control is always visible on the player; the default follows the system's caption setting, and captions are on when the media plays muted. Caption size, colour and background follow the system's caption style and can be changed in the player; every choice is remembered per person | Automatic captions published without review; only words, no speakers or sounds; captions burnt into the video, so they cannot be resized or read aloud; captions hidden in a settings menu; voice messages without a transcript |
+
+**Acceptance criteria** (adapt to the screen):
+
+1. Given the person adds an image, then the field "Image description" is visible at the image's
+   preview in the same step, without opening settings or a menu; with several images, each has
+   its own field.
+2. Given the person presses "Suggest a description", then a suggestion appears in the field marked
+   "Suggestion, please check"; nothing is filled in or posted without that action.
+3. Given an image without a description, when the person posts, then one inline reminder offers
+   "Add description" and "Post without"; posting is never blocked, and the reminder does not appear
+   for people who switched it off.
+4. Given the post is published, the author can add or edit each description, and a screen reader
+   reads it as the image's name; decorative images are skipped.
+5. Given a video with speech is added, then draft captions are shown for review in the same step;
+   after publishing, a screen reader and the keyboard reach the "Captions" control on the player.
+6. Given the media plays muted, captions are shown; given the person changes caption size or
+   background, the choice holds after reloading and on another device.
+7. Given a voice message or audio post, a transcript is available next to the player.
+
 ## Accessibility
 
 - Every field has a visible label (a placeholder is not a label); help and error connected via
@@ -118,6 +147,8 @@ would without the field.
 - A toggle whose effect cannot be seen and whose label does not say where it happens.
 - A video, sound or story that keeps playing or advances by default while the person writes a comment.
 - No way to keep watching for those who want to (a ban instead of a default).
+- The image description offered only at the end of the flow or in advanced settings.
+- Automatic descriptions or captions published without the person checking them.
 
 ## Checklist
 
@@ -127,8 +158,10 @@ would without the field.
 - [ ] Leave guard for unsaved changes?
 - [ ] Labels, `autocomplete`, announcements checked; single column at 375 px?
 - [ ] Media pauses by default when a text field gets focus, plays again only when the person starts it, and "Keep playing while I write" can be switched on (`media.pauseOnInput`)?
+- [ ] Image description at the image in the same step, suggestion only on request, editable after posting (`media.altText`)?
+- [ ] Captions with speakers and sounds reviewed at upload, transcript for audio, caption choice remembered (`media.captions`)?
 
-Heuristics (`../ui-ux/references/masters.md`): H2 the users' words (toggle label names the effect), H3 user control (media pauses while writing), H5 error prevention, H6 recognition,
+Heuristics (`../ui-ux/references/masters.md`): H2 the users' words (toggle label names the effect), H3 user control (media pauses while writing; caption and reminder settings per person), H5 error prevention, H6 recognition (description field visible at the image),
 H9 recover from errors, H10 help after repeated errors (`field.repeatedError`).
 
 Implementation: mapping of the keys in the design-system mapping (`ui-ux/references/design-system-mapping.md`).

@@ -8,6 +8,7 @@ the note says what it has to do. Copy wording lives in your translation files, n
 <!-- behave-keys:start -->
 | Key | Component / pattern | Notes |
 |---|---|---|
+| `view.zoom` | Carbon type tokens are `rem`-based; keep them, never fixed `px` fonts. `g10`/`g100` themes via `prefers-color-scheme` with a per-user override; `UIShell` header stays one row (48 px) | Check `user-scalable` is not set to `no`; test at 320 CSS px |
 | `page.loading` | `SkeletonText`, for tables `DataTableSkeleton`, inside a region with `aria-busy="true"` and a visually hidden `role="status"` "Loading" | Never `Loading` (overlay spinner) over the page |
 | `page.error` | `InlineNotification kind="error" lowContrast` + `Button kind="tertiary"` "Try again" | No `ActionableNotification`: it moves focus. Not for 403/404 |
 | `page.noAccess` | Whole page: your no-access route. Area (HTTP 403): `Callout kind="info"` with the reason and a way back | No "Try again": a second attempt changes nothing |
@@ -28,6 +29,8 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | `status.conflict` | Your conflict view: both values side by side, choose per field | |
 | `status.offline` | `InlineNotification kind="warning"`; reload after reconnect | |
 | `status.tag` | `Tag size="sm"` with text, colour only as a supplement | |
+| `signal.redundant` | `HeaderGlobalAction` count / `InlineNotification` always; sound, vibration (`navigator.vibrate`) and flash as per-user, per-kind `Toggle`s in the personal settings | `Tag` with text, never colour alone |
+| `contact.textRoute` | Help panel with `Link`s to chat, contact form and email next to the phone number, answer time in `helperText`; verification by email/app code, no CAPTCHA puzzle; `RadioButtonGroup` "Contact me by" in the profile | |
 | `field.focus` | Carbon focus ring (token `$focus`) | Never override it |
 | `field.validating` | `InlineLoading` below the field | |
 | `field.valid` | `helperText` with the result | Carbon has no success state on fields |
@@ -46,6 +49,8 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | `form.errorSummary` | `InlineNotification kind="error"` at the top with a list of `Link`s to the field ids; focus moves there | |
 | `form.autosave` | Debounced save + `InlineLoading` status ("Saved 10:42") | |
 | `media.pauseOnInput` | `onFocus` of the text field calls `pause()` on every playing `<video>`/`<audio>` and stops auto-advance; no Carbon component | Never call `play()` on blur or submit |
+| `media.altText` | `FileUploader` preview + `TextArea labelText="Image description"` per image, `Checkbox` "Decorative, no description needed", `Button kind="ghost"` "Suggest a description"; reminder as `InlineNotification kind="info"` in the composer; `Tag` "ALT" on posted images | Never prefill the suggestion; never block posting |
+| `media.captions` | Your player with `<track kind="captions">` (WebVTT), a captions `IconButton` (`ClosedCaption` icon) always visible, review step as an editable list of cues; transcript in an `Accordion` or below the player | No Carbon component for the player; caption style from `::cue` and the system setting |
 | `date.single` | `DatePicker datePickerType="simple"` (known date) or `"single"` (with calendar) | flatpickr reads only the set format; tolerant parsing (`5.3.80`) needs `parseDate` |
 | `date.dateTime` | `DatePicker` + `TimePicker` | |
 | `date.range` | `DatePicker datePickerType="range"` (one picker, two `DatePickerInput`) | |

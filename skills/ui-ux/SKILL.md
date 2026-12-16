@@ -1,6 +1,6 @@
 ---
 name: ui-ux
-description: Entry point of the UI/UX Behaves suite. Use when a page, flow, table, form, dialog, tabs, notification, date input or setting is planned, built, reviewed or described as a ticket with acceptance criteria, or when states (empty, loading, error, warning) are missing.
+description: Entry point of the UI/UX Behaves suite. Use when a page, flow, table, form, dialog, tabs, notification, date input or setting is planned, built, reviewed or described as a ticket with acceptance criteria, or when states (empty, loading, error, warning) are missing, or when people who are blind, have low vision, are deaf or hard of hearing must be able to use it (zoom, large text, contrast, alt text, captions).
 ---
 
 # UI/UX Behaves
@@ -71,7 +71,7 @@ recommendation in a plan document. Large initiative without a task → frame it 
 
 ## Principles of the masters (apply everywhere)
 
-Norman, Nielsen, Gestalt, UX writing, sound, respect and helpful feedback, with check questions
+Norman, Nielsen, Gestalt, UX writing, sound, respect, helpful feedback and seeing and hearing, with check questions
 and cases: `references/masters.md`.
 
 - **Mapping and feedback:** the effect is visible where the user acts. If it happens elsewhere, the
@@ -89,10 +89,20 @@ meaning, and focus is set deliberately after dialogs and errors; messages use a 
 colour alone. Check with axe in an end-to-end test (nothing "serious" or "critical") and a keyboard
 walkthrough. Never claim "compliant" from a scan alone.
 
+**Seeing and hearing.** Design for people who are blind, have low vision, are deaf or hard of
+hearing from the start (`references/seeing-and-hearing.md`): ask for image descriptions and captions
+where the media is added (`media.altText`, `media.captions`, `ui-ux-form`), never one sense alone
+(`signal.redundant`), help and sign-in without a phone call or picture puzzle (`contact.textRoute`,
+`ui-ux-passive`), headings that carry the page, and the system's own settings respected:
+
+| Key | Rule | Trap |
+|---|---|---|
+| `view.zoom` | **The person's own size, contrast and colours win.** Text sizes in relative units follow the browser's and the system's text size (large text, Dynamic Type); at 200 % text size nothing is cut off, overlaps or hides behind "…" without a way to read it. At 400 % zoom (320 CSS px wide) the page reflows into one column without horizontal scrolling; only tables, charts and maps scroll inside their own area. Pinch-zoom is never switched off. Fixed headers, footers and banners shrink or scroll away when zoomed, so they never take more than about a quarter of the height. Messages, labels and results stay next to what they belong to, so a magnified view shows them together. Text contrast at least 4.5 : 1 (large text 3 : 1), borders of controls and focus at least 3 : 1, in light and dark mode. The system's dark mode, increased contrast and reduced motion are followed by default, and each person can override them in the app (remembered per person) | `user-scalable=no`; font sizes in fixed pixels; text cut off in buttons at 200 %; a sticky header and cookie banner covering half the zoomed screen; an error shown only at the top of the page while the field is far below; dark mode with grey on black |
+
 ## Responsive (applies everywhere)
 
 Desktop first for office software: 1280 px full, 1024 px good, 375 px read and main action; usable
-at 200 % zoom; never scroll horizontally. Translations can be about 30 % longer. Every sub-skill
+at 200 % text size and 400 % zoom (`view.zoom`); never scroll horizontally. Translations can be about 30 % longer. Every sub-skill
 says what drops away on narrow screens.
 
 ## Language (applies everywhere)
@@ -130,3 +140,4 @@ Numbered, observable; each becomes a test step:
 - "If [operation] fails, [data] is kept and [way out] is offered."
 - "When [problem] occurs a second time, [example or help link] is shown at [place]."
 - "At [width/zoom], [content] stays readable and usable."
+- "With sound off / without colour / with a screen reader, [signal or content] is still [shown/announced]."

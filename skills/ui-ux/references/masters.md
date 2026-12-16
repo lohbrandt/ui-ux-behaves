@@ -114,6 +114,8 @@ at the place of the action, not a sound.
   focus and starts again only when the person presses play (`media.pauseOnInput`). Picture and
   sound that keep running split attention and put pressure on the person writing, on the go even
   more. Whoever wants to keep watching switches "Keep playing while I write" on; a default, not a ban.
+- **Never the only signal for anyone.** Sound, vibration and flash are extra channels each person
+  switches; the screen always shows the same (`signal.redundant`).
 - **Screen readers already speak.** Live regions (`role="status"`) are the audible feedback for
   those who need it; do not add a second sound on top.
 
@@ -164,10 +166,30 @@ feedback, Nass on computers as social actors, Fogg on ability and prompts; Harva
 scarcity, Buell and Norton on operational transparency, Amabile on small wins, Edmondson on
 psychological safety): `helpful-feedback.md`.
 
+## 8. Seeing and hearing (nobody is left out)
+
+People who are blind, have low vision, are deaf or hard of hearing use the same screens. What they
+need is asked for where content is created, never at the end or behind settings: the image
+description at the image (`media.altText`), captions and transcripts at the upload
+(`media.captions`). No signal relies on one sense (`signal.redundant`); help and sign-in work
+without a phone call or a picture puzzle (`contact.textRoute`); the person's text size, zoom,
+contrast and colour settings win (`view.zoom`). Machines draft descriptions and captions, people
+check them; defaults are safe, and each person can change and keep their choice.
+
+Check question: with the sound off, the colours indistinguishable, the screen magnified four times
+or a screen reader on, can the person still do the task, and add content others can perceive?
+Case: a photo app that offers "Accessibility: write alt text" only under "Advanced settings" on the
+last screen before posting, so almost nobody finds it.
+
+Principles, screen-reader notes and the research it rests on (Gleason et al. 2019 on Twitter
+image descriptions, Mack et al. 2021 on alt-text authoring, Gernsbacher 2015 on captions, May et al.
+2024 on sounds in captions, Findlater et al. 2019 on visual and haptic feedback, Szpiro et al. 2016
+on low vision): `seeing-and-hearing.md`.
+
 ## During a review
 
 1. Look at the page once like a newcomer: what invites a click, and what is different afterwards?
-2. Go through the seven groups above and name findings with the term
+2. Go through the eight groups above and name findings with the term
    ("Mapping: toggle acts on another page"); in group 2 answer H1 to H10 one by one.
 3. Severity and fix as in the entry skill under "Depth of method".
 4. For a core or costly task, follow it step by step as well: `cognitive-walkthrough.md`.
