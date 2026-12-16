@@ -162,6 +162,502 @@
         "touch"
       ]
     },
+    "form-validation": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "field.invalid",
+        "field.valid",
+        "field.validating",
+        "field.focus",
+        "field.optional",
+        "form.errorSummary"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "form-submit": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "form.submitting",
+        "form.submitSuccess",
+        "form.submitFailed"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "screen-reader"
+      ]
+    },
+    "form-unsaved": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "form.dirty",
+        "form.dirtyGuard"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard"
+      ]
+    },
+    "form-autosave-phone": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "form.autosave"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "touch",
+        "narrow"
+      ]
+    },
+    "form-field-states": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "field.readonly",
+        "field.disabled",
+        "field.warning",
+        "field.override"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "form-repeated-error": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "field.repeatedError"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "table-states": {
+      "expect": "fire",
+      "skill": "ui-ux-table",
+      "keys": [
+        "table.loading",
+        "table.empty",
+        "table.noResults",
+        "table.loadError"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "screen-reader"
+      ]
+    },
+    "table-filter-sort": {
+      "expect": "fire",
+      "skill": "ui-ux-table",
+      "keys": [
+        "table.sorted",
+        "table.filtered",
+        "table.scale"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "table-bulk": {
+      "expect": "fire",
+      "skill": "ui-ux-table",
+      "keys": [
+        "table.selected",
+        "table.bulkActions",
+        "table.rowActions"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "narrow"
+      ]
+    },
+    "table-inline-edit": {
+      "expect": "fire",
+      "skill": "ui-ux-table",
+      "keys": [
+        "table.inlineEdit",
+        "cell.invalid",
+        "table.expanded"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "table-columns": {
+      "expect": "fire",
+      "skill": "ui-ux-table",
+      "keys": [
+        "table.density",
+        "table.columns"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "zoom"
+      ]
+    },
+    "action-buttons": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "action.primary",
+        "action.secondary",
+        "action.danger"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "keyboard"
+      ]
+    },
+    "action-permissions": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "action.hidden",
+        "action.blocked"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "action-undo": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "action.success",
+        "action.undo"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "action-send-failed": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "action.pending",
+        "action.failed"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "action-warn": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "action.warn",
+        "action.notice"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "action-deactivate": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "action.deactivate"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop"
+      ]
+    },
+    "action-confirm-typed": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "action.confirm",
+        "action.confirmTyped"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "narrow"
+      ]
+    },
+    "page-states": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "page.loading",
+        "page.error",
+        "page.noAccess"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "screen-reader"
+      ]
+    },
+    "page-hint": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "page.hint"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "keyboard"
+      ]
+    },
+    "status-save": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "status.saving",
+        "status.success",
+        "status.warning",
+        "status.error"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "status-conflict": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "status.conflict",
+        "status.live",
+        "status.stale"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "status-offline": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "status.offline"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "touch",
+        "narrow",
+        "screen-reader"
+      ]
+    },
+    "date-birth": {
+      "expect": "fire",
+      "skill": "ui-ux-date",
+      "keys": [
+        "date.single",
+        "date.invalid"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "date-appointment": {
+      "expect": "fire",
+      "skill": "ui-ux-date",
+      "keys": [
+        "date.dateTime",
+        "date.unavailable"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "narrow"
+      ]
+    },
+    "date-range-filter": {
+      "expect": "fire",
+      "skill": "ui-ux-date",
+      "keys": [
+        "date.range",
+        "date.preset"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "screen-reader"
+      ]
+    },
+    "date-recurring": {
+      "expect": "fire",
+      "skill": "ui-ux-date",
+      "keys": [
+        "date.relative"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "keyboard"
+      ]
+    },
+    "tabs-record": {
+      "expect": "fire",
+      "skill": "ui-ux-tabs",
+      "keys": [
+        "tab.selected",
+        "tab.route",
+        "tab.overflow"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "keyboard"
+      ]
+    },
+    "tabs-unsaved": {
+      "expect": "fire",
+      "skill": "ui-ux-tabs",
+      "keys": [
+        "tab.dirty",
+        "tab.invalid",
+        "tab.disabled"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "screen-reader"
+      ]
+    },
+    "dialog-form": {
+      "expect": "fire",
+      "skill": "ui-ux-dialog",
+      "keys": [
+        "dialog.open",
+        "dialog.form",
+        "dialog.error",
+        "dialog.close"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader",
+        "narrow"
+      ]
+    },
+    "dialog-delete": {
+      "expect": "fire",
+      "skill": "ui-ux-dialog",
+      "keys": [
+        "dialog.confirm",
+        "dialog.busy",
+        "dialog.nested"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "dialog-side-panel": {
+      "expect": "fire",
+      "skill": "ui-ux-dialog",
+      "keys": [
+        "dialog.sidePanel"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "keyboard"
+      ]
+    },
+    "chart-trend": {
+      "expect": "fire",
+      "skill": "ui-ux-chart",
+      "keys": [
+        "chart.axis",
+        "chart.legend",
+        "chart.tooltip",
+        "chart.color",
+        "chart.table"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "keyboard",
+        "screen-reader"
+      ]
+    },
+    "chart-states": {
+      "expect": "fire",
+      "skill": "ui-ux-chart",
+      "keys": [
+        "chart.loading",
+        "chart.empty",
+        "chart.error"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "reduced-motion"
+      ]
+    },
+    "chart-dashboard": {
+      "expect": "fire",
+      "skill": "ui-ux-chart",
+      "keys": [
+        "chart.kpi",
+        "chart.dashboard"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow"
+      ]
+    },
     "neg-sql-query": {
       "expect": "silent",
       "kind": "negative"

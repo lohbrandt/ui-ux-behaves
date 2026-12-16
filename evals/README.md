@@ -85,8 +85,10 @@ with three cases one stray run already moves it by 7 pp.
 | Context coverage | contexts with ≥ 1 case / listed contexts | `scorecard.json` `contexts` | ≥ 70 % |
 
 Contexts are the situations the rules promise to handle: `desktop`, `narrow`, `keyboard`,
-`screen-reader`, `reduced-motion`, `zoom`, `touch`. Today the suite tests 7 of 97 keys, all in
-`ui-ux-passive`; that is the first gap to close (see “Growing the catalogue”).
+`screen-reader`, `reduced-motion`, `zoom`, `touch`. Since 1.9.0 every one of the 103 keys has at
+least one positive case (48 cases over all nine sub-skills, 40 % of them edge cases). One case may
+test several related keys (for example `table.loading`, `table.empty`, `table.noResults` and
+`table.loadError` together); a case that bundles keys still scores as one pass or fail.
 
 ## 4 Depth
 
@@ -170,9 +172,9 @@ and it shrinks when the model gets better on its own.
 
 ## Growing the catalogue
 
-1. One positive case per sub-skill first (sub-skill coverage 100 %), then the keys whose trap is
-   most costly (`action.danger`, `action.undo`, `form.dirtyGuard`, `field.invalid`, `status.conflict`,
-   `dialog.close` …).
+1. Key coverage is complete. Next: a second case for the keys whose trap is most costly
+   (`action.danger`, `action.undo`, `form.dirtyGuard`, `field.invalid`, `status.conflict`,
+   `dialog.close` …), so that a bundled case is not their only test.
 2. Every new behave key brings a case (the repository rule since 1.7.0) and an entry in
    `scorecard.json` with its keys, kind and contexts. The script warns about cases without an entry.
 3. Per sub-skill at least one `edge` case and one near-miss negative.
