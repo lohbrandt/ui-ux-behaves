@@ -29,6 +29,7 @@ import re
 import statistics
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -524,6 +525,36 @@ def export_labels(cfg, results, path):
                                 r.get("tracePath", ""), "", "", answer_text(r, gname)])
 
 
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "[::1]"}
+
+
+def ollama_base_url(value=None):
+    """Base URL of the Ollama server, read the way Ollama reads OLLAMA_HOST.
+
+    Accepts `host`, `host:port`, `:port` or a full URL; adds `http://` and the default port 11434
+    when they are missing, and maps 0.0.0.0 (a listen address) to 127.0.0.1.
+    """
+    raw = (value or os.environ.get("OLLAMA_HOST") or "").strip() or "http://127.0.0.1:11434"
+    if "://" not in raw:
+        raw = "http://" + raw
+    parts = urllib.parse.urlsplit(raw)
+    host = parts.hostname or "127.0.0.1"
+    if host in ("0.0.0.0", "::"):
+        host = "127.0.0.1"
+    port = parts.port or 11434
+    host_part = f"[{host}]" if ":" in host else host
+    return f"{parts.scheme or 'http'}://{host_part}:{port}{parts.path.rstrip('/')}"
+
+
+def _opener(url):
+    """A local Ollama is reached directly: proxy variables (HTTP(S)_PROXY, a corporate proxy with its
+    own certificate) must not reroute requests to localhost."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if host in LOCAL_HOSTS or host.startswith("127."):
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener()
+
+
 JUDGE_SYSTEM = (
     "You grade one answer against a rubric. Read the rubric and the answer, check each numbered "
     "criterion on its own, and follow the rubric's own pass rule. Judge what the answer says, not "
@@ -550,7 +581,7 @@ def ollama_judge(url, model, rubric, answer, seed=None, temperature=0.0, timeout
     }
     req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with _opener(url).open(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     try:
         out = json.loads(data["message"]["content"])
@@ -914,8 +945,8 @@ def main(argv=None):
     ap.add_argument("--second-judge", metavar="MODEL",
                     help="with --export-labels or --labels: let this local Ollama model (another model family, "
                          "e.g. qwen3:32b or gemma3:27b) fill `second_pass` where it is empty")
-    ap.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
-                    help="Ollama server (default: $OLLAMA_HOST or http://localhost:11434)")
+    ap.add_argument("--ollama-url", default=None,
+                    help="Ollama server, as URL or host[:port] (default: $OLLAMA_HOST, else http://127.0.0.1:11434)")
     ap.add_argument("--judge-votes", type=int, default=3,
                     help="samples per verdict for --second-judge; the majority decides (default 3)")
     ap.add_argument("--usability", help="usability sessions CSV")
@@ -940,13 +971,15 @@ def main(argv=None):
         if SAME_FAMILY.search(args.second_judge):
             print(f"Warning: {args.second_judge} looks like a Claude model; the second grader should be another family.",
                   file=sys.stderr)
-        url = args.ollama_url if "://" in args.ollama_url else "http://" + args.ollama_url
+        url = ollama_base_url(args.ollama_url)
         try:
             rubrics = result_rubrics(load_results(args.results)[0]) if args.results else {}
             done, skipped, split = second_judge(args.labels, Path(args.config).parent, args.second_judge,
                                                 url, max(1, args.judge_votes), rubrics)
         except urllib.error.URLError as e:
-            print(f"Ollama at {url} is not reachable ({e.reason}). Start it with `ollama serve`.", file=sys.stderr)
+            print(f"Ollama at {url} is not reachable ({e.reason}). Is `ollama serve` running? Check with "
+                  f"`curl {url}/api/version`; another address goes in --ollama-url "
+                  f"(OLLAMA_HOST is {os.environ.get('OLLAMA_HOST')!r}).", file=sys.stderr)
             return 2
         print(f"Second judge ollama:{args.second_judge}: {done} verdicts written, {skipped} skipped "
               f"(no answer text or rubric), {split} with split votes.")
