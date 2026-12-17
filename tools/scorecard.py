@@ -177,9 +177,16 @@ def split_arms(case):
     return with_runs, base_runs
 
 
+def judge_threw(g):
+    """An LLM grader whose judge call failed ("grader threw: Request was aborted."): no verdict."""
+    return (g.get("explanation") or "").startswith("grader threw")
+
+
 def ok_runs(runs):
-    """Runs that reached the agent. Harness failures (auth, setup) are not scored."""
-    good = [r for r in runs if not r.get("error")]
+    """Runs that reached the agent and got a verdict. Harness failures (auth, setup) and runs whose
+    scored judge call failed are not scored; their `passed: false` says nothing about the answer."""
+    good = [r for r in runs if not r.get("error")
+            and not any(judge_threw(g) and g.get("scored", True) for g in r.get("graders", []))]
     return good, len(runs) - len(good)
 
 
@@ -435,8 +442,12 @@ def _text_of(content):
     return ""
 
 
-def answer_text(run):
-    """The agent's final answer: from the result file if it carries it, else from the trace."""
+def answer_text(run, gname=None):
+    """The agent's final answer: the `evidence` the CLI showed its judge (the last message), else
+    other fields of the result file, else the trace."""
+    for g in run.get("graders", []):
+        if (gname is None or g.get("name") == gname) and isinstance(g.get("evidence"), str) and g["evidence"].strip():
+            return g["evidence"]
     for k in ("output", "finalOutput", "final_output", "result", "response", "finalText", "text"):
         v = run.get(k)
         if isinstance(v, str) and v.strip():
@@ -473,6 +484,17 @@ def answer_text(run):
     return last
 
 
+def result_rubrics(results):
+    """{(case, grader): rubric} as the judge saw it in that run (rubrics may have changed since)."""
+    out = {}
+    for name, c in results.items():
+        for g in c.get("graders", []):
+            text = g.get("graderMarkdown") or (g.get("config") or {}).get("criteria")
+            if g.get("type") == "llm" and text:
+                out[(name, g.get("name"))] = text.strip()
+    return out
+
+
 def rubric_text(evals_dir: Path, case: str, gname: str):
     p = evals_dir / case / "graders" / f"{gname}.md"
     if not p.is_file():
@@ -495,11 +517,11 @@ def export_labels(cfg, results, path):
             for i, r in enumerate(runs):
                 for gname in names:
                     g = grader(r, gname)
-                    if g is None:
+                    if g is None or judge_threw(g):
                         continue
                     w.writerow([name, i, gname, int(bool(g.get("passed"))),
                                 (g.get("explanation") or "").replace("\n", " "),
-                                r.get("tracePath", ""), "", "", answer_text(r)])
+                                r.get("tracePath", ""), "", "", answer_text(r, gname)])
 
 
 JUDGE_SYSTEM = (
@@ -537,7 +559,7 @@ def ollama_judge(url, model, rubric, answer, seed=None, temperature=0.0, timeout
         return None, ""
 
 
-def second_judge(path, evals_dir, model, url, votes=3):
+def second_judge(path, evals_dir, model, url, votes=3, rubrics=None):
     """Fill `second_pass` in a label sheet with a local Ollama model (majority of `votes` samples)."""
     with open(path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -550,7 +572,7 @@ def second_judge(path, evals_dir, model, url, votes=3):
         if (row.get("second_pass") or "").strip() in ("0", "1"):
             continue  # a person already graded it: keep that
         answer = (row.get("answer") or "").strip()
-        rubric = rubric_text(evals_dir, row["case"], row["grader"])
+        rubric = (rubrics or {}).get((row["case"], row["grader"])) or rubric_text(evals_dir, row["case"], row["grader"])
         if not answer or not rubric:
             skipped += 1
             continue
@@ -699,14 +721,13 @@ def build(args):
     for k in br["unknown_keys"]:
         warnings.append(f"Key `{k}` is not in the behave catalog.")
     if func["harness_failures"]:
-        warnings.append(f"{func['harness_failures']} run(s) failed in the harness (for example sign-in) and were not scored.")
+        warnings.append(f"{func['harness_failures']} run(s) failed in the harness (for example sign-in) or got no "
+                        "verdict because the judge call failed; they were not scored. Re-run those cases.")
     for m in meta:
         if m.get("partial"):
             warnings.append(f"{m['file']} is partial ({m.get('partialReason')}).")
     for m in meta:
-        if not m.get("judgeModel"):
-            warnings.append(f"{m['file']} does not name its judge model; note it with the result (findings about judges age fast).")
-        elif m.get("model") and m["judgeModel"] == m["model"]:
+        if m.get("judgeModel") and m.get("model") and m["judgeModel"] == m["model"]:
             warnings.append(f"{m['file']}: the judge model is the model under test ({m['model']}); judges prefer their own answers.")
     if agr and agr["same_family"]:
         warnings.append("The second grader (" + ", ".join(agr["same_family"]) + ") is from the same model family as the judge; "
@@ -764,8 +785,8 @@ def render(d):
     a = L.append
     a("# UI/UX Behaves: skill scorecard\n")
     for m in d["meta"]:
-        a(f"- Source: `{m['file']}` (Claude Code {m.get('claudeVersion')}, model {m.get('model') or 'n/a'}, "
-          f"judge {m.get('judgeModel') or 'n/a'}, {m.get('startedAt')}, ablation {m.get('ablation')})")
+        a(f"- Source: `{m['file']}` (Claude Code {m.get('claudeVersion')}, model {m.get('model') or 'default'}, "
+          f"judge {m.get('judgeModel') or 'not in file (CLI default haiku unless --judge-model)'}, {m.get('startedAt')}, ablation {m.get('ablation')})")
     if not d["meta"]:
         a("- Source: no eval results given; only the static parts (breadth, depth, footprint) are measured.")
     a("")
@@ -921,8 +942,9 @@ def main(argv=None):
                   file=sys.stderr)
         url = args.ollama_url if "://" in args.ollama_url else "http://" + args.ollama_url
         try:
+            rubrics = result_rubrics(load_results(args.results)[0]) if args.results else {}
             done, skipped, split = second_judge(args.labels, Path(args.config).parent, args.second_judge,
-                                                url, max(1, args.judge_votes))
+                                                url, max(1, args.judge_votes), rubrics)
         except urllib.error.URLError as e:
             print(f"Ollama at {url} is not reachable ({e.reason}). Start it with `ollama serve`.", file=sys.stderr)
             return 2
