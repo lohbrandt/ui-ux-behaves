@@ -98,7 +98,8 @@ models do everything they can before a paid run.
 **Where the money goes.** The 1.9.0 run cost 34 USD: 19.60 USD for the runs with the plugin, 14.65 USD
 for the runs without it, and only 0.38 USD for the judge. So almost all the cost is Claude doing the
 task. A local judge alone saves very little, but cutting paid runs saves a lot. One run costs about
-0.13 USD with the plugin and 0.10 USD without it.
+0.13 USD with the plugin and 0.10 USD without it. Sonnet as judge (from round 5) adds about 0.005 USD
+per run, about 1.50 USD per full run.
 
 **Rules**
 

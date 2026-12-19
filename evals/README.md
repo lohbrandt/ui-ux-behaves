@@ -239,14 +239,17 @@ gated, until the catalogue has grown.
 
 ## Running
 
-The evals run on your machine with your Claude sign-in.
+The evals run on your machine with your Claude sign-in. Sonnet is the judge from the round-5 full run on
+(Steffen, 2026-12-19): it gave 63 of 63 probe votes the expected way where Haiku flipped (section 4).
+Mix no results judged by Haiku into a Sonnet scorecard; earlier files are a baseline only after a
+full re-run.
 
 ```sh
 # 1. Positive cases, with and without the plugin, 5 runs each
-claude plugin eval . --runs 5 --json evals/results/positive.json
+claude plugin eval . --runs 5 --judge-model sonnet --json evals/results/positive.json
 
 # 2. Negative cases: no baseline needed
-claude plugin eval . --tag negative --ablation none --runs 5 --json evals/results/negative.json
+claude plugin eval . --tag negative --ablation none --runs 5 --judge-model sonnet --json evals/results/negative.json
 
 # 3. Scorecard
 python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
@@ -270,12 +273,12 @@ those cases with the plugin and list the result after the earlier file; the scri
 earlier baseline arm for any case whose newer result has none:
 
 ```sh
-claude plugin eval . --case 'status-*' --ablation none --runs 3 --json evals/results/round.json
+claude plugin eval . --case 'status-*' --ablation none --runs 3 --judge-model sonnet --json evals/results/round.json
 python3 tools/scorecard.py evals/results/positive.json evals/results/round.json
 ```
 
 Step 1 also runs the negative cases and the probes; that is harmless and only costs their baseline
-arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --json
+arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --judge-model sonnet --json
 evals/results/probes.json`, then pass that file to the scorecard as well.
 
 Note the model and the judge model with every result (`--model`, `--judge-model`); the scorecard
