@@ -107,7 +107,12 @@ def route(url, model, skills, task, think):
 def answer(url, model, task, think, usage=None, loaded=None, skills=None, timeout=900):
     system = "You are a coding agent helping a software team. Answer the task directly and completely."
     if loaded:
-        parts = [system, "Instructions for this project (AGENTS.md):\n" + usage]
+        parts = [system,
+                 "Instructions for this project (AGENTS.md):\n" + usage,
+                 # Without this note the model announces that it will read the files first and stops:
+                 # this check has no file tools, so the skills it picked are already here.
+                 "The skills you chose are already loaded below; you have no file tools and cannot open "
+                 "other files. Apply the skills and answer the task now, in full."]
         for name in loaded:
             parts.append(f"=== Skill {name} (SKILL.md) ===\n{skills[name]['body']}")
         system = "\n\n".join(parts)
