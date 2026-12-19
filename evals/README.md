@@ -185,6 +185,22 @@ python3 tools/probe_check.py --claude haiku --kind gold  # PAID, ~0.28 USD per v
 Local models are more lenient than Haiku: a probe that goes wrong locally is worth fixing first, one
 that goes right locally still needs the paid run.
 
+When a gold probe fails and the local models see nothing, bisect it with the real judge for a few
+cents: copy the probe into a scratch eval dir once per variant (each point alone as the rubric, the
+score line changed), and let Haiku do the copying, since the copier only repeats text:
+`claude plugin eval . --eval-dir evals-bisect --model haiku --runs 1 --ablation none --no-publish
+--max-cost-usd 0.40`. 23 variants cost 0.05 USD in round 4. Haiku sometimes copies the marker lines
+too; that did not change the verdicts. The finding then: a one-word judge fails a point when the
+answer adds a correct nuance the rubric does not name (an exception, a narrower list, “again”).
+Name such nuances in the rubric, and keep gold answers in the end state.
+
+The judge model matters more than any wording. In round 4, with the same rubrics and answers, Haiku
+gave the form-validation and view-zoom gold probes 1 of 6 and 2 of 6 passing votes, and its votes on
+single points looked like coin flips. Sonnet as judge (`--judge-model sonnet`) gave 63 of 63 votes
+the expected way on gold, defect and trivial probes, at about 0.005 USD per run instead of 0.0003 (the
+agent run costs 0.06–0.13 USD either way). Results judged by different models are not comparable:
+switch the judge only together with a full run, and note it in the result.
+
 ## 5 Application
 
 The first four dimensions measure the *answer* (a spec, acceptance criteria, a review). This one
@@ -223,14 +239,17 @@ gated, until the catalogue has grown.
 
 ## Running
 
-The evals run on your machine with your Claude sign-in.
+The evals run on your machine with your Claude sign-in. Sonnet is the judge from the round-5 full run on
+(Steffen, 2026-12-19): it gave 63 of 63 probe votes the expected way where Haiku flipped (section 4).
+Mix no results judged by Haiku into a Sonnet scorecard; earlier files are a baseline only after a
+full re-run.
 
 ```sh
 # 1. Positive cases, with and without the plugin, 5 runs each
-claude plugin eval . --runs 5 --json evals/results/positive.json
+claude plugin eval . --runs 5 --judge-model sonnet --json evals/results/positive.json
 
 # 2. Negative cases: no baseline needed
-claude plugin eval . --tag negative --ablation none --runs 5 --json evals/results/negative.json
+claude plugin eval . --tag negative --ablation none --runs 5 --judge-model sonnet --json evals/results/negative.json
 
 # 3. Scorecard
 python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
@@ -254,12 +273,12 @@ those cases with the plugin and list the result after the earlier file; the scri
 earlier baseline arm for any case whose newer result has none:
 
 ```sh
-claude plugin eval . --case 'status-*' --ablation none --runs 3 --json evals/results/round.json
+claude plugin eval . --case 'status-*' --ablation none --runs 3 --judge-model sonnet --json evals/results/round.json
 python3 tools/scorecard.py evals/results/positive.json evals/results/round.json
 ```
 
 Step 1 also runs the negative cases and the probes; that is harmless and only costs their baseline
-arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --json
+arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --judge-model sonnet --json
 evals/results/probes.json`, then pass that file to the scorecard as well.
 
 Note the model and the judge model with every result (`--model`, `--judge-model`); the scorecard

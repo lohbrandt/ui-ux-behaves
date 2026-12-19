@@ -787,6 +787,10 @@ def build(args):
     for m in meta:
         if m.get("judgeModel") and m.get("model") and m["judgeModel"] == m["model"]:
             warnings.append(f"{m['file']}: the judge model is the model under test ({m['model']}); judges prefer their own answers.")
+    judges = sorted({m.get("judgeModel") or "haiku (default)" for m in meta if m.get("startedAt")})
+    if len(judges) > 1:
+        warnings.append("The result files were graded by different judge models (" + ", ".join(judges) + "); "
+                        "their pass rates and lift are not comparable. Re-run the older cases with one judge.")
     if agr and agr["same_family"]:
         warnings.append("The second grader (" + ", ".join(agr["same_family"]) + ") is from the same model family as the judge; "
                         "kappa then measures agreement among Claude models, not validity. Prefer a person or another provider.")
