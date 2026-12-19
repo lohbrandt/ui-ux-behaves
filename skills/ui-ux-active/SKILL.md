@@ -150,4 +150,4 @@ Heuristics (`../ui-ux/references/masters.md`): H3 control and freedom, H5 error 
 H9 a way out when blocked (`action.blocked`); group 9, people decide (`ai.suggestion`); group 10, at your own pace (`help.trustedPerson`).
 
 Implementation: mapping of the keys in the design-system mapping
-(`ui-ux/references/design-system-mapping.md`).
+(`../ui-ux/references/design-system-mapping.md`).

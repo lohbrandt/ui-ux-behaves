@@ -64,4 +64,4 @@ where helpful ("Claims (12)").
 
 Heuristics (`../ui-ux/references/masters.md`): H3 no silent loss when switching (`tab.dirty`), H4 consistency (stable frame), H6 recognition.
 
-Implementation: mapping of the keys in the design-system mapping (`ui-ux/references/design-system-mapping.md`).
+Implementation: mapping of the keys in the design-system mapping (`../ui-ux/references/design-system-mapping.md`).

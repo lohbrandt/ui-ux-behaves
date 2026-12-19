@@ -71,7 +71,7 @@ A help page never excuses a screen that cannot be used without it (entry skill, 
   is left ("2 of 4 steps done"). A success message names the result and offers the next step
   (`action.success`).
 - **End well.** A flow that went wrong still ends with a clear state and a way forward, not with the
-  error (peak-end, `ui-ux-active/references/warn-but-recover.md`).
+  error (peak-end, `../ui-ux-active/references/warn-but-recover.md`).
 
 ## Respect limited attention
 

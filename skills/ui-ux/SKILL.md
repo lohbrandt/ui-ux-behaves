@@ -40,21 +40,22 @@ plus `warning` wherever there is risk. Further behaves only where harm or freque
 
 ## Tools
 
-The plugin ships text only; the checks run with your own search and read tools.
+The suite ships text only; the checks run with your own search and read tools. Each procedure is a
+reference file of this skill, so any agent can follow it (in Claude Code also as a command,
+`/ui-ux-behaves:<name>`).
 
-- `/ui-ux-behaves:audit`: counts source patterns that break behaves (spinner over an area, toggle
-  in a submitted form, disabled submit, "Are you sure?") and works as a ratchet. Patterns come
-  from a config per design system; example for Carbon React in the plugin's `examples/`.
-- `/ui-ux-behaves:copy-check`: finds the same word repeated in elements close together, from
-  rendered text or an aria snapshot.
+- Review (`references/review.md`): one screen against the behaves and the masters, heuristics H1
+  to H10 answered one by one.
+- Walkthrough (`references/walkthrough.md`): one task step by step from a newcomer's view, four
+  questions per step (cognitive walkthrough, `references/cognitive-walkthrough.md`).
+- Audit (`references/audit.md`): counts source patterns that break behaves (spinner over an area,
+  toggle in a submitted form, disabled submit, "Are you sure?") and works as a ratchet. Patterns
+  come from a config per design system; example for Carbon React in the repository's `examples/`.
+- Copy check (`references/copy-check.md`): finds the same word repeated in elements close
+  together, from rendered text or an aria snapshot.
 - Mapping check: compare the keys between the `behave-keys` markers of `references/behave-catalog.md`
   and of your design-system mapping. Every catalog key appears exactly once, none is left empty,
   and the mapping has no keys the catalog does not know.
-
-- `/ui-ux-behaves:review`: one screen against the behaves and the masters, heuristics H1 to H10
-  answered one by one.
-- `/ui-ux-behaves:walkthrough`: one task step by step from a newcomer's view, four questions per
-  step (cognitive walkthrough, `references/cognitive-walkthrough.md`).
 
 The audit only finds patterns. A clean run does not prove that states exist; that is the review.
 

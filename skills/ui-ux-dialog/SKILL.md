@@ -66,4 +66,4 @@ a form.
 
 Heuristics (`../ui-ux/references/masters.md`): H3 exit (Escape, Cancel), H5 confirm only when there is a consequence.
 
-Implementation: mapping of the keys in the design-system mapping (`ui-ux/references/design-system-mapping.md`).
+Implementation: mapping of the keys in the design-system mapping (`../ui-ux/references/design-system-mapping.md`).
