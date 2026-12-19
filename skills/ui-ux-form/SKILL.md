@@ -1,6 +1,6 @@
 ---
 name: ui-ux-form
-description: Forms and input fields. Use when a form, input mask, field or toggle is created or reviewed, when validation, required fields, error messages, warnings, unsaved changes, autosave or submitting are involved, when a comment, reply or chat field sits next to a video, audio or other media that plays, or when people add images, video, audio or voice messages (image descriptions, alt text, captions, transcripts); for date fields also ui-ux-date.
+description: Forms and input fields. Use when a form, input mask, field or toggle is created or reviewed, when validation, required fields, error messages, warnings, unsaved changes, autosave or submitting are involved, when a comment, reply or chat field sits next to a video, audio or other media that plays, or when people add images, video, audio or voice messages (image descriptions, alt text, captions, transcripts); or when a long form, application, order, registration or other task is split into several steps (wizard, stepper, summary and confirmation page); for date fields also ui-ux-date.
 ---
 
 # Forms
@@ -54,6 +54,19 @@ names the place, ideally with a link. No toggle for something that only applies 
 use a checkbox or a choice instead (mapping, feedback: `ui-ux/references/masters.md`).
 
 Concurrent editing: conflict protection instead of silent overwriting (`status.conflict`).
+
+## Long tasks in steps
+
+| Key | Rule | Trap |
+|---|---|---|
+| `flow.steps` | **A long task comes in named steps, one topic at a time, and it can wait.** When a task needs more than about one screen of fields or ends in something that counts (apply, order, register, transfer), it is split into steps: one topic and one heading per step, "Step 2 of 4" with the names of the steps in words, not only dots. Before step 1 the screen lists what will be needed (documents, numbers) and how long it takes. "Back" is a visible button in the same place on every step, and going back or forward never loses input, with the browser's back button too. Every step is saved when it is left (`form.autosave`), so the person can stop and go on later, on another day or device, from "Continue where you left off"; the first step says so and for how long entries are kept. Nothing already entered is asked again. Before the step that counts comes a summary of all entries with "Change" at each section; the last button says what happens ("Order and pay 24.90 €"), and until it is pressed nothing is sent or charged. Afterwards a confirmation page that stays: what was done, what happens next and when, a reference number, also sent as a message, printable. Each person who knows the task can choose "Show all steps on one page" where the task allows it | Dots without words; the browser's back button empties the form; "Next" on the last step submits without a summary; a document asked for in step 4 that nobody announced; the confirmation as a toast that vanishes; a step that expires while the person looks for a document (`time.ownPace`, `ui-ux-passive`); a wizard for three fields |
+
+**Why:** short-term memory and concentration decline with age (W3C, Older Users and Web
+Accessibility), and the W3C's guidance for cognitive accessibility asks that processes do not rely
+on memory, that people can go back and that no data is lost. Half of the older people in one test
+series kept a written list of steps for the sites they use (Nielsen 2013): the steps on screen
+should match what one would write on that slip. Steps are for tasks; tabs are not a wizard
+(`ui-ux-tabs`). Research: `../ui-ux/references/own-pace.md`.
 
 ## Writing next to media
 
@@ -149,6 +162,8 @@ settings". Why and research: `../ui-ux/references/seeing-and-hearing.md`.
 - No way to keep watching for those who want to (a ban instead of a default).
 - The image description offered only at the end of the flow or in advanced settings.
 - Automatic descriptions or captions published without the person checking them.
+- A long application on one endless page, or in steps that cannot be paused, lose input on "Back"
+  or end without a summary and a lasting confirmation.
 
 ## Checklist
 
@@ -160,6 +175,7 @@ settings". Why and research: `../ui-ux/references/seeing-and-hearing.md`.
 - [ ] Media pauses by default when a text field gets focus, plays again only when the person starts it, and "Keep playing while I write" can be switched on (`media.pauseOnInput`)?
 - [ ] Image description at the image in the same step, suggestion only on request, editable after posting (`media.altText`)?
 - [ ] Captions with speakers and sounds reviewed at upload, transcript for audio, caption choice remembered (`media.captions`)?
+- [ ] Long task: named and counted steps, needs listed up front, "Back" without loss, pause and continue later, summary before it counts, confirmation page that stays (`flow.steps`)?
 
 Heuristics (`../ui-ux/references/masters.md`): H2 the users' words (toggle label names the effect), H3 user control (media pauses while writing; caption and reminder settings per person), H5 error prevention, H6 recognition (description field visible at the image),
 H9 recover from errors, H10 help after repeated errors (`field.repeatedError`).

@@ -205,10 +205,35 @@ Swaroop, Buçinca, Gajos and Doshi-Velez 2025,
 [support adapted to each person's over-reliance](https://doi.org/10.1145/3708359.3712128). Rule:
 `ai.suggestion` (`ui-ux-active`).
 
+## 10. At your own pace (nobody is rushed, tricked or locked out)
+
+Older people, newcomers and anyone tired or distracted tap carefully, read every word and do not
+experiment for fear of breaking something. The safe behaviour is the default for everyone, not a
+separate "senior mode": targets large enough for an unsteady finger (`touch.target`), every action
+on a visible control with a word on it instead of a gesture or hover (`control.visible`), names
+and places that survive an update (`change.familiar`), no clock running against the person
+(`time.ownPace`), messages from the product that can be told from a scam (`message.genuine`), long
+tasks in named steps that can wait (`flow.steps`), and a helper with their own access instead of
+the shared password (`help.trustedPerson`). Whoever wants it denser or faster switches that on for
+themselves.
+
+Check question: could a careful person of 80 who has never seen this screen finish the task with
+single taps on labelled controls, with a break in the middle, without losing anything and without
+being asked for something a fraudster would ask for? Case: a pension portal that signs people out
+after ten minutes without a key press, empties the form, and sends "Act now" emails with a sign-in
+button.
+
+Principles and the research it rests on (W3C: Older Users and Web Accessibility, cognitive
+accessibility guidance; Leung et al. 2011 and 2012 on icons and on learning by older adults,
+British Columbia; Leitão and Silva 2012 on target sizes; Stößel et al. 2010 on gestures, TU Berlin
+and HU Berlin; Lin et al. 2019 on phishing, Florida; Luguri and Strahilevitz 2021 on dark
+patterns, Chicago; Latulipe et al. 2022 on helpers in banking, Manitoba; Nielsen 2013 on older
+users' time and errors): `own-pace.md`.
+
 ## During a review
 
 1. Look at the page once like a newcomer: what invites a click, and what is different afterwards?
-2. Go through the nine groups above and name findings with the term
+2. Go through the ten groups above and name findings with the term
    ("Mapping: toggle acts on another page"); in group 2 answer H1 to H10 one by one.
 3. Severity and fix as in the entry skill under "Depth of method".
 4. For a core or costly task, follow it step by step as well: `cognitive-walkthrough.md`.

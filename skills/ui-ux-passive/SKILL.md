@@ -1,6 +1,6 @@
 ---
 name: ui-ux-passive
-description: System feedback without user action. Use when loading, saving, status, hints, error messages, notifications, toasts, live announcements, stale data, conflicts during concurrent editing, missing permissions or offline states are planned, written or reviewed, or when a signal relies on sound, colour or vibration, or help, sign-in or verification relies on a phone call or a picture puzzle.
+description: System feedback without user action. Use when loading, saving, status, hints, error messages, notifications, toasts, live announcements, stale data, conflicts during concurrent editing, missing permissions or offline states are planned, written or reviewed, or when a signal relies on sound, colour or vibration, or help, sign-in or verification relies on a phone call or a picture puzzle, or when a time limit, session timeout, expiring code or countdown is involved, or when the product's own emails, texts or calls could be confused with phishing or a scam.
 ---
 
 # Feedback (passive)
@@ -36,6 +36,8 @@ happened, why in plain words, what to do now, what is kept.
 | `status.tag` | Status as a tag with text, colour only in addition | Colour alone |
 | `signal.redundant` | **Never one sense alone.** Every signal that matters is visible on screen as text or a shape, at the object or in the bell. Sound, vibration and a screen flash are extra channels: each can be switched on or off per person in the personal settings, separately for incoming calls or messages, due deadlines and finished long tasks; remembered on the server. Defaults: on-screen always, vibration on where the device has it, sound off (masters group 5). Colour never carries meaning alone (text, icon or pattern too), and nothing is said only by motion. A call or message that rings also shows a visible, lasting notice until it is seen | A beep as the only sign that an upload finished; a ringing call with no visible notice; red or green as the only difference; vibration that cannot be switched off or on per kind |
 | `contact.textRoute` | **Help and access never need one sense alone.** Wherever the screen offers to reach a person (support, counselling, "Ask a person"), there is a way without hearing or speaking (chat, contact form, email, text relay) next to the phone number, with the expected answer time. Sign-in and verification work without a voice call (code by text message, email or app) and without a picture puzzle (no image-only or audio-only CAPTCHA; use a check that needs neither, WCAG 3.3.8). Video calls offer live captions and chat. Each person can save a preferred way to be contacted ("Contact me by: text, email, phone") and the team sees it before calling | "Call our hotline" as the only help; verification code only by voice call; image CAPTCHA with an audio-only alternative; appointments that can only be booked by phone |
+| `time.ownPace` | **No clock runs against the person.** By default nothing expires, advances or disappears by itself while someone reads or types: no countdown for reading, no carousel or step that moves on alone. A message that holds something to read, copy or do (a code, a reference number, an instruction) stays until it is closed; only a bare confirmation may leave on its own (`status.success`). Where a limit is really needed (shared device, security, a held reservation), the screen says so at the start, with the length. It warns at least 2 minutes before the end, calmly and without a red countdown, and "I need more time" extends it in one step, as often as the reason for the limit allows. If the session does end, signing in again leads back to the same place with everything that was entered. One-time codes are valid for at least 10 minutes, can be pasted or filled in automatically, and a wrong code neither empties the field nor locks the account at the first slip. Each person can choose a longer time in the personal settings where the security rules allow it ("Stay signed in longer on this device") | "Your session has expired" and an empty form; a code that is valid for 30 seconds; a toast holding the only copy of a reference number; a red seat-hold countdown; a carousel that moves on before the sentence is read; signing out during a long text because no key was pressed |
+| `message.genuine` | **The product's own messages can be told from a scam, and nothing moves under pressure.** Emails, texts, push messages and calls from the product never ask for a password, code or PIN, and a link is never the only way: they say what happened and that the same message waits inside the product ("Open the app or type our address, then look under Notifications", `notice.panel`). What is not there is not from us. Always the same sender, the person's name, no pressure wording ("immediately", "last warning"); real deadlines with date and source (masters group 6). At sign-in and wherever money or access moves, one standing line says what the product never does ("We never ask for your code by phone or email"). Changes a fraudster would want (a new payee, changed bank details, a new device, a new contact address, a helper added) name the consequence in plain words, are confirmed through a contact way already on file, and can be reversed for a stated time; the screen offers the pause ("Not sure? Ask someone you trust first. Nothing is lost if you wait") and keeps the entry as a draft. A waiting period before the first transfer to a new recipient is on by default, and each person can switch it off for themselves. Help has "Report a suspicious message" | "Your account will be locked in 24 hours, click here"; an email whose only way on is a sign-in button; texts from changing sender names; support that asks for the code on the phone; changed bank details that apply at once, announced only to the new address; a warning nobody can check anywhere in the product |
 
 **Which form?** At the object (field, row, area) before page hint before toast. Modal only when the
 user must decide (`ui-ux-dialog`). A hint that blocks an action is `action.blocked` (`ui-ux-active`).
@@ -46,6 +48,13 @@ hints and suggestions. Status, errors and locks belong to neither; they stay at 
 
 **Seeing and hearing:** `signal.redundant` and `contact.textRoute` make sure nothing reaches the
 person by one sense only; why and research: `../ui-ux/references/seeing-and-hearing.md`.
+
+**At your own pace:** `time.ownPace` and `message.genuine` protect people who read carefully and
+trust what looks official, older people above all. People of 65 and over needed 43 % more time per
+task in tests (Nielsen 2013), and 43 % of people clicked at least one of 21 simulated phishing
+emails, older women most often (Lin et al. 2019, University of Florida). The safe behaviour is the
+default; who wants it faster switches it for themselves. Why and research:
+`../ui-ux/references/own-pace.md`.
 
 ## Accessibility
 
@@ -80,6 +89,9 @@ person by one sense only; why and research: `../ui-ux/references/seeing-and-hear
   pause as soon as a text field gets focus, unless the person chose otherwise (`media.pauseOnInput`,
   `ui-ux-form`).
 - A sound, a colour or a vibration as the only signal; help or verification only by phone.
+- A session that ends without warning and empties the form; a code that expires while it is typed.
+- A message from the product that looks and sounds like phishing: pressure, a link as the only
+  way, a request for a code.
 
 ## Checklist
 
@@ -94,6 +106,8 @@ person by one sense only; why and research: `../ui-ux/references/seeing-and-hear
 - [ ] New notifications as count and one polite announcement; bell panel with focus and Escape; deadlines at most once a day (`notice.*`)?
 - [ ] Every signal visible on screen; sound, vibration and flash switchable per person and kind (`signal.redundant`)?
 - [ ] Help, sign-in and verification possible without a phone call and without a picture puzzle; preferred contact way saved (`contact.textRoute`)?
+- [ ] No time limit by default; a needed one is announced, warns at least 2 minutes ahead, extends in one step and loses no input; codes valid at least 10 minutes (`time.ownPace`)?
+- [ ] The product's emails, texts and calls ask for no secrets, never rely on a link alone and can be checked inside the product; risky changes are confirmed on a known channel, reversible, with a pause offered (`message.genuine`)?
 
 Heuristics (`../ui-ux/references/masters.md`): H1 system status, H7 dismissible page hints that stay dismissed ("×" directly, remembered per person, collected in the (i) of the page), H9 notice with a way out.
 

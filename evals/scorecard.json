@@ -829,6 +829,80 @@
       "probe_of": "dialog-delete",
       "probe": "trivial",
       "skill": "ui-ux-dialog"
+    },
+    "touch-target": {
+      "expect": "fire",
+      "skill": "ui-ux",
+      "keys": [
+        "touch.target",
+        "control.visible"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "touch",
+        "narrow"
+      ]
+    },
+    "change-familiar": {
+      "expect": "fire",
+      "skill": "ui-ux",
+      "keys": [
+        "change.familiar"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "narrow"
+      ]
+    },
+    "time-own-pace": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "time.ownPace"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "touch"
+      ]
+    },
+    "message-genuine": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "message.genuine"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "narrow"
+      ]
+    },
+    "flow-steps": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "flow.steps"
+      ],
+      "kind": "core",
+      "contexts": [
+        "desktop",
+        "narrow",
+        "screen-reader"
+      ]
+    },
+    "help-trusted-person": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "help.trustedPerson"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "narrow"
+      ]
     }
   },
   "contexts": [
