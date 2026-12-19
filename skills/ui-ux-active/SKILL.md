@@ -3,7 +3,9 @@ name: ui-ux-active
 description: User-triggered actions. Use when a button, action, or menu item is planned or
   reviewed—especially when data is deleted, overwritten, sent, submitted, or locked, or when
   confirmation, undo, trash, warnings, or permissions are involved, when "Are you sure?"
-  dialogs are flagged, or when an AI suggests a decision or value that people accept or reject.
+  dialogs are flagged, or when an AI suggests a decision or value that people accept or reject, or when
+  a relative, friend or carer helps someone with their account (helper access, acting on behalf,
+  shared passwords).
 ---
 
 # Actions (active) and "Warn, but Recover"
@@ -106,6 +108,19 @@ can change the default. Sources in `../ui-ux/references/masters.md`, group 9.
 6. Given the person switched on "Show AI suggestions right away", suggestions appear immediately for
    them, also after reloading and on another device; for everyone else the default holds.
 
+## Help from a trusted person
+
+| Key | Rule | Trap |
+|---|---|---|
+| `help.trustedPerson` | **Helping needs no shared password.** Where people manage things that matter (money, health, contracts, applications, personal data), the person can invite someone they trust (family, a friend, a carer) as a helper with the helper's own sign-in. Three levels in plain words: "See" (read only), "Prepare" (fill in and set up; the person confirms whatever counts, on their own device, from a clear summary) and "Act for me" (everything the person can do, except changing the sign-in data and the list of helpers). "Prepare" is the default; the person chooses another level themselves. The person sees on their start page who has access; everything a helper does carries name and time in the history ("Entered by Anna Weber, 12 March"), and what counts is also sent to the person. Ending the access takes one action at any time; access can have an end date, and once a year the product asks whether it is still wanted. The helper sees on every page whom they are helping ("You are helping Erna Schmidt"). Adding a helper is itself a risky change (`message.genuine`, `ui-ux-passive`): confirmed on a contact way already on file, reversible, with a pause offered. The sign-in page points to it ("Does someone help you? Give them their own access"), and support talks to the helper once the person has said so. A legal representative (power of attorney, guardianship) is a separate route that the page names | Support that says "just give your daughter your password"; helper access as all or nothing; no trace of who did what; a helper who can lock the person out or add more helpers; access that never ends; a helper who looks like the account holder to the system; a hotline that refuses the helper although the person asked for it |
+
+**Why:** relatives, friends and neighbours already help older people with online banking, and many
+of them know the older person's sign-in details, which opens the door to privacy loss and financial
+abuse (Latulipe, Dsouza and Cumbers, University of Manitoba, CHI 2022; replicated in the United
+Kingdom by Barber et al., CHI 2025). Older people also say that helpers tend to do the task for
+them instead of showing them (Vaportzis et al. 2017): "Prepare" keeps the decision with the
+person. Research: `../ui-ux/references/own-pace.md`.
+
 ## Accessibility
 
 - Announce success and undo via a live region; the message does **not** take focus.
@@ -126,11 +141,13 @@ can change the default. Sources in `../ui-ux/references/masters.md`, group 9.
 - [ ] Success with undo **and** next step?
 - [ ] Keyboard, announcement, focus afterwards checked?
 - [ ] Worst case protected in several layers?
+- [ ] Someone helps with the account: own sign-in for the helper, levels "See", "Prepare", "Act for
+      me", visible trail, access the person can end at any time (`help.trustedPerson`)?
 - [ ] AI suggestion for a decision that matters: the person's own view first, the difference
       explained, accepting explicit and undoable, the default changeable (`ai.suggestion`)?
 
 Heuristics (`../ui-ux/references/masters.md`): H3 control and freedom, H5 error prevention,
-H9 a way out when blocked (`action.blocked`); group 9, people decide (`ai.suggestion`).
+H9 a way out when blocked (`action.blocked`); group 9, people decide (`ai.suggestion`); group 10, at your own pace (`help.trustedPerson`).
 
 Implementation: mapping of the keys in the design-system mapping
 (`ui-ux/references/design-system-mapping.md`).

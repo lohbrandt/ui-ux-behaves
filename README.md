@@ -41,6 +41,17 @@ choose to see suggestions right away. It rests on Harvard research on over-relia
 (cognitive forcing functions, contrastive explanations, adaptive support), cited in
 `skills/ui-ux/references/masters.md`.
 
+A tenth group is for people who take their time: older people, newcomers, anyone who taps
+carefully and reads every word. Touch targets are large enough for an unsteady finger, every
+action has a visible control with a word on it instead of a hidden gesture, names and places
+survive an update, no clock runs against the person, the product's own messages can be told from a
+scam, long tasks come in named steps that can wait, and a trusted relative gets their own access
+instead of the password. There is no separate "senior mode": the safe behaviour is the default and
+each person can switch to denser or faster. It rests on the W3C's work on older users and on
+cognitive accessibility and on peer-reviewed research (icons, learning and target sizes for older
+adults, phishing, dark patterns, family helpers in banking), cited in
+`skills/ui-ux/references/own-pace.md`.
+
 ## What it does and does not do
 
 - **Does:** Tell a design system which state to show, when.

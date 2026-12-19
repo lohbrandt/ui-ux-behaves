@@ -15,6 +15,9 @@ dismissed; dismissed hints go to `hint.collect` (context of the page), notificat
 | Key | Phase | Semantics | Trigger | Skill |
 |---|---|---|---|---|
 | `view.zoom` | idle | — | — | ui-ux |
+| `touch.target` | idle | — | — | ui-ux |
+| `control.visible` | idle | — | — | ui-ux |
+| `change.familiar` | idle | info | — | ui-ux |
 | `page.loading` | processing | progress | on-async | ui-ux-passive |
 | `page.error` | outcome | error | on-async | ui-ux-passive |
 | `page.noAccess` | outcome | blocked | on-async | ui-ux-passive |
@@ -37,6 +40,8 @@ dismissed; dismissed hints go to `hint.collect` (context of the page), notificat
 | `status.tag` | idle | info | — | ui-ux-passive |
 | `signal.redundant` | outcome | info | on-async | ui-ux-passive |
 | `contact.textRoute` | recovery | — | on-input | ui-ux-passive |
+| `time.ownPace` | interact | warning | timed | ui-ux-passive |
+| `message.genuine` | idle | info | on-async | ui-ux-passive |
 | `field.focus` | interact | — | on-focus | ui-ux-form |
 | `field.validating` | processing | progress | on-async | ui-ux-form |
 | `field.valid` | outcome | success | on-blur | ui-ux-form |
@@ -54,6 +59,7 @@ dismissed; dismissed hints go to `hint.collect` (context of the page), notificat
 | `form.submitFailed` | recovery | error | on-submit | ui-ux-form |
 | `form.errorSummary` | outcome | error | on-submit | ui-ux-form |
 | `form.autosave` | processing | progress | timed | ui-ux-form |
+| `flow.steps` | interact | progress | on-input | ui-ux-form |
 | `media.pauseOnInput` | interact | — | on-focus | ui-ux-form |
 | `media.altText` | interact | — | on-input | ui-ux-form |
 | `media.captions` | interact | — | on-input | ui-ux-form |
@@ -94,6 +100,7 @@ dismissed; dismissed hints go to `hint.collect` (context of the page), notificat
 | `action.deactivate` | recovery | info | on-submit | ui-ux-active |
 | `action.failed` | recovery | error | on-submit | ui-ux-active |
 | `ai.suggestion` | interact | info | on-input | ui-ux-active |
+| `help.trustedPerson` | interact | info | on-input | ui-ux-active |
 | `tab.selected` | interact | — | on-input | ui-ux-tabs |
 | `tab.route` | interact | — | on-input | ui-ux-tabs |
 | `tab.dirty` | interact | warning | on-input | ui-ux-tabs |

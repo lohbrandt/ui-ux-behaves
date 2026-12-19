@@ -9,6 +9,9 @@ changing the rules.
 | Key | Component / pattern | Notes |
 |---|---|---|
 | `view.zoom` | | |
+| `touch.target` | | |
+| `control.visible` | | |
+| `change.familiar` | | |
 | `page.loading` | | |
 | `page.error` | | |
 | `page.noAccess` | | |
@@ -31,6 +34,8 @@ changing the rules.
 | `status.tag` | | |
 | `signal.redundant` | | |
 | `contact.textRoute` | | |
+| `time.ownPace` | | |
+| `message.genuine` | | |
 | `field.focus` | | |
 | `field.validating` | | |
 | `field.valid` | | |
@@ -48,6 +53,7 @@ changing the rules.
 | `form.submitFailed` | | |
 | `form.errorSummary` | | |
 | `form.autosave` | | |
+| `flow.steps` | | |
 | `media.pauseOnInput` | | |
 | `media.altText` | | |
 | `media.captions` | | |
@@ -88,6 +94,7 @@ changing the rules.
 | `action.deactivate` | | |
 | `action.failed` | | |
 | `ai.suggestion` | | |
+| `help.trustedPerson` | | |
 | `tab.selected` | | |
 | `tab.route` | | |
 | `tab.dirty` | | |

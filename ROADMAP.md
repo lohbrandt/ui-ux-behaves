@@ -81,6 +81,12 @@ What each version is about:
 - **1.11**: reliability. Five runs for borderline cases (see Cost), the second judge agrees with the first, no stuck case.
   Second cases for the costliest keys (`action.danger`, `action.undo`, `form.dirtyGuard`,
   `field.invalid`, `status.conflict`, `dialog.close`).
+  1.11.0 also brings masters group 10, "At your own pace" (older people, newcomers, careful
+  users): seven keys (`touch.target`, `control.visible`, `change.familiar`, `time.ownPace`,
+  `message.genuine`, `flow.steps`, `help.trustedPerson`) with six new cases (`touch-target`,
+  `change-familiar`, `time-own-pace`, `message-genuine`, `flow-steps`, `help-trusted-person`).
+  They have no earlier measurement: their first run is their baseline (6 cases × 3 runs ×
+  0.23 USD ≈ 4 USD), and they stay out of the comparison with 1.9.0.
 - **2.0**: people, not only judges. Human partners label verdicts (κ) and test screens built with and
   without the plugin (dimension 5 in `evals/README.md`).
 

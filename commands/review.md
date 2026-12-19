@@ -8,9 +8,9 @@ Review the screen named in `$ARGUMENTS` with the `ui-ux` skill and the matching 
 1. Look at it once like a newcomer: what invites a click, and what is visibly different afterwards?
 2. List the containers on the screen (page, table, form, dialog, tabs) and check each for its
    required behaves: loading, empty, ready, error, and warning where there is risk.
-3. Go through the eight groups in `${CLAUDE_PLUGIN_ROOT}/skills/ui-ux/references/masters.md`
+3. Go through the ten groups in `${CLAUDE_PLUGIN_ROOT}/skills/ui-ux/references/masters.md`
    (interaction, heuristics, perception, language, sound, respect, helpful feedback, seeing and
-   hearing). Check every
+   hearing, people decide, at your own pace). Check every
    message on the screen against the four parts and the tone of
    `${CLAUDE_PLUGIN_ROOT}/skills/ui-ux/references/helpful-feedback.md`. Answer the heuristics H1 to H10
    one by one, each with a finding or "no finding". If the rendered text is available, run the

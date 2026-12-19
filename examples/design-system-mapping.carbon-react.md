@@ -9,6 +9,9 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | Key | Component / pattern | Notes |
 |---|---|---|
 | `view.zoom` | Carbon type tokens are `rem`-based; keep them, never fixed `px` fonts. `g10`/`g100` themes via `prefers-color-scheme` with a per-user override; `UIShell` header stays one row (48 px) | Check `user-scalable` is not set to `no`; test at 320 CSS px |
+| `touch.target` | `Button size="lg"` (48 px) for the main action, `md` (40 px) only with a padded hit area of 44 px; `IconButton size="lg"`; clickable rows via the whole `StructuredListRow` or `ClickableTile`. Your "Larger controls" setting switches a density class (`xl` buttons, `DataTable size="xl"`) | No `sm` or `xs` controls on touch screens; keep `danger` buttons apart with spacing 05 or more |
+| `control.visible` | `Button` with text; `Button renderIcon` (icon plus text) instead of a bare `IconButton`; where an `IconButton` stays, its `label` is also shown as text under the icon unless the person chose "Icons only". `HeaderMenuButton` with the visible word "Menu"; row actions in a visible `OverflowMenu` or buttons, never on hover only | Carbon shows `IconButton` labels as tooltips: a tooltip is not a visible label |
+| `change.familiar` | Signpost at the old place: `Callout kind="info"` (or `InlineNotification` with a close button, `notice.close`) and a `Link` "Take me there"; your per-user "Previous layout" switch in the personal settings | No `Modal` tour on start |
 | `page.loading` | `SkeletonText`, for tables `DataTableSkeleton`, inside a region with `aria-busy="true"` and a visually hidden `role="status"` "Loading" | Never `Loading` (overlay spinner) over the page |
 | `page.error` | `InlineNotification kind="error" lowContrast` + `Button kind="tertiary"` "Try again" | No `ActionableNotification`: it moves focus. Not for 403/404 |
 | `page.noAccess` | Whole page: your no-access route. Area (HTTP 403): `Callout kind="info"` with the reason and a way back | No "Try again": a second attempt changes nothing |
@@ -31,6 +34,8 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | `status.tag` | `Tag size="sm"` with text, colour only as a supplement | |
 | `signal.redundant` | `HeaderGlobalAction` count / `InlineNotification` always; sound, vibration (`navigator.vibrate`) and flash as per-user, per-kind `Toggle`s in the personal settings | `Tag` with text, never colour alone |
 | `contact.textRoute` | Help panel with `Link`s to chat, contact form and email next to the phone number, answer time in `helperText`; verification by email/app code, no CAPTCHA puzzle; `RadioButtonGroup` "Contact me by" in the profile | |
+| `time.ownPace` | Warning 2 minutes ahead: `Modal` (not `danger`) with the primary button "I need more time"; draft kept on the server and restored after sign-in. Messages with content to keep: `InlineNotification` or `ActionableNotification` without `timeout` | Never a `ToastNotification` with `timeout` for a code or reference number |
+| `message.genuine` | Standing line: `Callout kind="info"` at sign-in and at payments ("We never ask for your code by phone or email"). Risky change: `Modal` naming the consequence, then a pending `Tag` with "Undo" until the waiting period ends; the same message in the bell panel (`notice.panel`) | Copy and sender rules live in your message templates, not in Carbon |
 | `field.focus` | Carbon focus ring (token `$focus`) | Never override it |
 | `field.validating` | `InlineLoading` below the field | |
 | `field.valid` | `helperText` with the result | Carbon has no success state on fields |
@@ -48,6 +53,7 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | `form.submitFailed` | `InlineNotification kind="error"` above the buttons + "Try again" | Input stays |
 | `form.errorSummary` | `InlineNotification kind="error"` at the top with a list of `Link`s to the field ids; focus moves there | |
 | `form.autosave` | Debounced save + `InlineLoading` status ("Saved 10:42") | |
+| `flow.steps` | `ProgressIndicator` with `ProgressStep label` (step names in words) plus a text "Step 2 of 4"; one `Form` per step; `Button kind="secondary"` "Back" left of the primary button on every step; summary as `StructuredList` with a `Link` "Change" per section; confirmation as a page of its own | `ProgressIndicator` alone is not the step count for screen readers; put it in the heading too |
 | `media.pauseOnInput` | `onFocus` of the text field calls `pause()` on every playing `<video>`/`<audio>` and stops auto-advance; no Carbon component | Never call `play()` on blur or submit |
 | `media.altText` | `FileUploader` preview + `TextArea labelText="Image description"` per image, `Checkbox` "Decorative, no description needed", `Button kind="ghost"` "Suggest a description"; reminder as `InlineNotification kind="info"` in the composer; `Tag` "ALT" on posted images | Never prefill the suggestion; never block posting |
 | `media.captions` | Your player with `<track kind="captions">` (WebVTT), a captions `IconButton` (`ClosedCaption` icon) always visible, review step as an editable list of cues; transcript in an `Accordion` or below the player | No Carbon component for the player; caption style from `::cue` and the system setting |
@@ -88,6 +94,7 @@ the note says what it has to do. Copy wording lives in your translation files, n
 | `action.deactivate` | Action "Deactivate" instead of "Delete", status as `Tag` | |
 | `action.failed` | `InlineNotification kind="error"` where the action was + "Try again" | |
 | `ai.suggestion` | `AILabel` (with `AILabelContent` naming the basis and the difference) as the field's `decorator`; after accepting, `revertActive` + `onRevertClick` restores the person's value; "Show AI suggestion" as `Button kind="ghost"` | Never write the suggestion into the field's `value` before the person accepts it |
+| `help.trustedPerson` | Your "People who help me" page: `StructuredList` of helpers with a level `Tag` and a `Button kind="ghost"` "End access"; invite in a `Modal` with a `RadioButtonGroup` (See, Prepare, Act for me; Prepare preselected); helper banner "You are helping …" as a persistent `Callout` in the page header; history rows name the helper | The backend enforces the levels; hiding buttons is not enough |
 | `tab.selected` | `Tabs` + `TabList` + `TabPanels` | |
 | `tab.route` | Tabs bound to the URL (search parameter or route) | |
 | `tab.dirty` | Mark in the `Tab` with visually hidden text for screen readers | |
