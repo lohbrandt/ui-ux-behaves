@@ -116,6 +116,12 @@ agreement and checks of the LLM judge itself (gold, defective and trivial probe 
 threshold, grounded in SkillsBench and related research. `tools/scorecard.py` turns the eval
 results into that scorecard and can act as a gate in CI.
 
+To check that the skills work outside Claude, `tools/agent_check.py` plays a plain Agent Skills
+client with a local [Ollama](https://ollama.com) model: it picks skills from their descriptions,
+answers each case with and without them, and a judge model from another family grades both with
+the case's rubric. It costs nothing but local compute and reports routing accuracy, pass rate and
+lift.
+
 ## Procedures
 
 Four procedures live as reference files in the entry skill (`skills/ui-ux/references/`), so every
