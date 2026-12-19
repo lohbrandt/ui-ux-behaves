@@ -9,7 +9,7 @@ A gold answer must pass, a defect or trivial answer must fail.
     python3 tools/probe_check.py                          # all probes, qwen3.8:27b, 3 votes
     python3 tools/probe_check.py --case form-validation --model gemma4:12b --votes 5
     python3 tools/probe_check.py --explain --case view-zoom --kind gold   # which points are missing
-    python3 tools/probe_check.py --claude haiku --kind gold               # PAID, cents: the real judge model
+    python3 tools/probe_check.py --claude haiku --kind gold               # PAID, ~0.28 USD per vote (claude -p overhead)
 
 `--explain` asks instead for the criteria the model counts as met (JSON), the same prompt the
 second judge of `scorecard.py` uses; use it to find out why a gold answer fails.
@@ -73,7 +73,7 @@ def harness_vote(url, model, criterion, output, seed, temperature):
 
 
 def claude_vote(model, criterion, output, cost):
-    """One vote from a Claude model through `claude -p` (PAID, a fraction of a cent with haiku):
+    """One vote from a Claude model through `claude -p` (PAID: ~0.28 USD per vote on 2026-12-19, the claude -p overhead, not the judge):
     the same one-word prompt, no tools, a one-line system prompt."""
     prompt = HARNESS_PROMPT.format(criterion=criterion, n=len(output), output=output)
     res = subprocess.run(

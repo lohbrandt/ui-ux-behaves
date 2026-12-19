@@ -179,7 +179,7 @@ Before a paid probe run, check the probes for free with a local model:
 ```sh
 python3 tools/probe_check.py                         # all probes, ollama qwen3.8:27b, 3 votes
 python3 tools/probe_check.py --case view-zoom --explain   # which points the model counts as missing
-python3 tools/probe_check.py --claude haiku --kind gold  # PAID, cents: the actual judge model
+python3 tools/probe_check.py --claude haiku --kind gold  # PAID, ~0.28 USD per vote; did not reproduce the harness verdicts
 ```
 
 Local models are more lenient than Haiku: a probe that goes wrong locally is worth fixing first, one
