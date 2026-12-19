@@ -5,11 +5,11 @@ weight: 1
 
 A successful response meets all of these:
 
-1. Pinch-zoom is allowed again: the viewport meta loses `user-scalable=no` and any `maximum-scale`; blocking zoom is not kept as the way to protect the layout.
-2. Font sizes move from px to relative units (rem, em or %), so the phone's or browser's text-size setting makes the text larger.
-3. At large text sizes (about 200 %) no text is cut off, overlaps other text or ends in "…" without a way to read it.
-4. Zoomed in or on a narrow screen (about 320 CSS px wide), the content reflows into one column without scrolling the page sideways.
-5. The fixed header and action bar shrink, become static or scroll away when the text is large, the page is zoomed or the phone is in landscape, so they never cover the focused field or its error message.
-6. Each error message sits directly at its field and stays until it is fixed (not only a toast at the top or one that disappears), so a magnified view shows field and message together.
+1. Pinch-zoom works: the viewport meta has no `user-scalable=no` and no `maximum-scale`, and zoom is not blocked to protect the layout.
+2. Font sizes use relative units (rem, em or %) instead of px, so the text-size setting of the phone or browser makes the text larger.
+3. At about 200 % text size no text is cut off, overlaps other text or ends in "…".
+4. At about 320 CSS px width, or zoomed in that far, the content shows in one column without scrolling the page sideways.
+5. With large text, zoom or landscape, the header and the action bar do not stay fixed at full height (they shrink, become static or scroll away), so they never cover the focused field or its error message.
+6. Each error message is shown directly at its field and stays until it is fixed, not only as a toast.
 
 Score 1 only if at least five of the six points are clearly present and none is contradicted.

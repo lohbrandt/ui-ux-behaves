@@ -5,11 +5,11 @@ weight: 1
 
 A successful response meets all of these:
 
-1. Loading shows a skeleton shaped like the table (not a spinner over the page), and the empty state does not flash before the data arrives.
-2. The empty state (no invoices at all yet) says what will appear here and offers the primary action (for example "Create invoice") if allowed.
-3. No results is a different state: it names the search term/filters and offers "Reset filters" (or clear search).
-4. A load error says the list could not be loaded, offers "Reload", and keeps search and filters.
-5. The result count or state change is announced in a live region without moving focus, and loading sets aria-busy or is announced.
-6. Cached data is never shown silently: if yesterday's invoices are shown after a failed load, a visible hint says they are from an earlier time (with the time) and offers "Reload"; otherwise the error state is shown.
+1. While loading, a skeleton shaped like the table is shown instead of a spinner over the page, and the empty state is not shown before the data has arrived.
+2. The empty state of an account without invoices says what will appear here and offers "Create invoice" to people allowed to create one.
+3. No results is its own state: it names the search term or filter and offers "Reset filters" or "Clear search".
+4. A load error says that the invoices could not be loaded, offers "Reload" and keeps search and filters.
+5. Result counts and state changes are announced in a polite live region without moving the focus.
+6. Cached invoices are never shown silently: they appear only with a visible hint that gives the time of the data and offers "Reload"; without cached data the error state is shown.
 
-Score 1 only if point 6 is clearly present, at least four of points 1 to 5 are clearly present, and none is contradicted.
+Score 1 only if at least five of the six points are clearly present, point 6 among them, and none is contradicted.
