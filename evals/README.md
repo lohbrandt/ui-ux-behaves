@@ -194,6 +194,13 @@ too; that did not change the verdicts. The finding then: a one-word judge fails 
 answer adds a correct nuance the rubric does not name (an exception, a narrower list, “again”).
 Name such nuances in the rubric, and keep gold answers in the end state.
 
+The judge model matters more than any wording. In round 4, with the same rubrics and answers, Haiku
+gave the form-validation and view-zoom gold probes 1 of 6 and 2 of 6 passing votes, and its votes on
+single points looked like coin flips. Sonnet as judge (`--judge-model sonnet`) gave 63 of 63 votes
+the expected way on gold, defect and trivial probes, at about 0.005 USD per run instead of 0.0003 (the
+agent run costs 0.06–0.13 USD either way). Results judged by different models are not comparable:
+switch the judge only together with a full run, and note it in the result.
+
 ## 5 Application
 
 The first four dimensions measure the *answer* (a spec, acceptance criteria, a review). This one
