@@ -120,7 +120,7 @@ To check that the skills work outside Claude, `tools/agent_check.py` plays a pla
 client with a local [Ollama](https://ollama.com) model: it picks skills from their descriptions,
 answers each case with and without them, and a judge model from another family grades both with
 the case's rubric. It costs nothing but local compute and reports routing accuracy, pass rate and
-lift.
+lift; the JSON file keeps every answer and the judge's reasons.
 
 ## Procedures
 

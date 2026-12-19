@@ -104,7 +104,7 @@ def route(url, model, skills, task, think):
         return None
 
 
-def answer(url, model, task, think, usage=None, loaded=None, skills=None):
+def answer(url, model, task, think, usage=None, loaded=None, skills=None, timeout=900):
     system = "You are a coding agent helping a software team. Answer the task directly and completely."
     if loaded:
         parts = [system, "Instructions for this project (AGENTS.md):\n" + usage]
@@ -112,14 +112,29 @@ def answer(url, model, task, think, usage=None, loaded=None, skills=None):
             parts.append(f"=== Skill {name} (SKILL.md) ===\n{skills[name]['body']}")
         system = "\n\n".join(parts)
     return chat(url, model, [{"role": "system", "content": system}, {"role": "user", "content": task}],
-                think=think, temperature=0.2)
+                think=think, temperature=0.2, timeout=timeout)
 
 
 def judge(url, model, rubric, text, votes):
-    vs = [ollama_judge(url, model, rubric, text, seed=i + 1, temperature=0.0 if votes == 1 else 0.7)[0]
-          for i in range(votes)]
+    """(verdict, reasons): majority of the votes, None when no vote was usable."""
+    vs, reasons = [], []
+    for i in range(votes):
+        try:
+            v, why = ollama_judge(url, model, rubric, text, seed=i + 1, temperature=0.0 if votes == 1 else 0.7)
+        except OSError as e:  # timeout or connection error: no vote
+            v, why = None, f"judge error: {e}"
+        vs.append(v)
+        reasons.append(why)
     valid = [v for v in vs if v is not None]
-    return (sum(valid) * 2 > len(valid)) if valid else None
+    return ((sum(valid) * 2 > len(valid)) if valid else None), reasons
+
+
+def safe_answer(*a, **kw):
+    try:
+        return answer(*a, **kw)
+    except OSError as e:  # timeout or connection error: the case gets no verdict
+        print(f"        agent error: {e}", file=sys.stderr)
+        return None
 
 
 def main():
@@ -131,6 +146,7 @@ def main():
     ap.add_argument("--think", action="store_true", help="let the agent model think (slower)")
     ap.add_argument("--route-only", action="store_true", help="only check which skills are picked")
     ap.add_argument("--no-baseline", action="store_true", help="skip the answer without skills")
+    ap.add_argument("--timeout", type=int, default=900, help="seconds per agent answer")
     ap.add_argument("--ollama-url", default=None)
     args = ap.parse_args()
 
@@ -149,7 +165,11 @@ def main():
     for name, meta in sorted(chosen.items()):
         case_dir = ROOT / "evals" / name
         _, task = split_front_matter((case_dir / "prompt.md").read_text(encoding="utf-8"))
-        picked = route(url, args.model, skills, task.strip(), args.think)
+        try:
+            picked = route(url, args.model, skills, task.strip(), args.think)
+        except OSError as e:
+            print(f"        route error: {e}", file=sys.stderr)
+            picked = None
         want = meta.get("skill")
         if picked is None:
             route_ok = None
@@ -162,11 +182,19 @@ def main():
         if not args.route_only and meta["expect"] == "fire" and crit.exists():
             rubric = split_front_matter(crit.read_text(encoding="utf-8"))[1].strip()
             loaded = list(dict.fromkeys((["ui-ux"] if picked else []) + (picked or [])))
-            with_text = answer(url, args.model, task, args.think, usage, loaded, skills) if loaded else None
-            row["with"] = judge(url, args.judge, rubric, with_text, args.votes) if with_text else False
+            if loaded:
+                with_text = safe_answer(url, args.model, task, args.think, usage, loaded, skills,
+                                        timeout=args.timeout)
+                row["with"], row["with_reasons"] = (judge(url, args.judge, rubric, with_text, args.votes)
+                                                    if with_text else (None, []))
+                row["with_answer"] = with_text
+            else:  # a fire case where no skill was picked counts as a failure with skills
+                row["with"] = False
             if not args.no_baseline:
-                base_text = answer(url, args.model, task, args.think)
-                row["without"] = judge(url, args.judge, rubric, base_text, args.votes)
+                base_text = safe_answer(url, args.model, task, args.think, timeout=args.timeout)
+                row["without"], row["without_reasons"] = (judge(url, args.judge, rubric, base_text, args.votes)
+                                                          if base_text else (None, []))
+                row["without_answer"] = base_text
         rows.append(row)
         mark = {True: "ok   ", False: "WRONG", None: "?    "}[route_ok]
         res = ""
@@ -183,6 +211,7 @@ def main():
     if graded:
         summary["pass_with"] = round(sum(r["with"] for r in graded) / len(graded), 3)
     both = [r for r in rows if r.get("with") is not None and r.get("without") is not None]
+    # answers and judge reasons are saved in the JSON file so a FAIL can be read, not guessed
     if both:
         summary["pass_without"] = round(sum(r["without"] for r in both) / len(both), 3)
         summary["lift_pp"] = round(100 * (sum(r["with"] for r in both) - sum(r["without"] for r in both)) / len(both), 1)
