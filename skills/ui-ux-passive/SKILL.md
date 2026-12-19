@@ -111,4 +111,4 @@ default; who wants it faster switches it for themselves. Why and research:
 
 Heuristics (`../ui-ux/references/masters.md`): H1 system status, H7 dismissible page hints that stay dismissed ("×" directly, remembered per person, collected in the (i) of the page), H9 notice with a way out.
 
-Implementation: mapping of the keys in the design-system mapping (`ui-ux/references/design-system-mapping.md`).
+Implementation: mapping of the keys in the design-system mapping (`../ui-ux/references/design-system-mapping.md`).

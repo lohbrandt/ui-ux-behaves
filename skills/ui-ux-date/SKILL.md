@@ -69,4 +69,4 @@ Build presets only where there is evidence (usage logs of filters; otherwise ask
 
 Heuristics (`../ui-ux/references/masters.md`): H5 error prevention (blocked days), H6 recognition.
 
-Implementation: mapping of the keys in the design-system mapping (`ui-ux/references/design-system-mapping.md`).
+Implementation: mapping of the keys in the design-system mapping (`../ui-ux/references/design-system-mapping.md`).

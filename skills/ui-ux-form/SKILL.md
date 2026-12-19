@@ -51,7 +51,7 @@ Whatever the case, the reason is visible on screen, not only in a tooltip.
 **Toggles** take effect immediately, without a save button. The label says what happens and where
 ("Show in lists"), not only the object. If the toggle acts outside the page, the help text below
 names the place, ideally with a link. No toggle for something that only applies after submitting;
-use a checkbox or a choice instead (mapping, feedback: `ui-ux/references/masters.md`).
+use a checkbox or a choice instead (mapping, feedback: `../ui-ux/references/masters.md`).
 
 Concurrent editing: conflict protection instead of silent overwriting (`status.conflict`).
 
@@ -180,4 +180,4 @@ settings". Why and research: `../ui-ux/references/seeing-and-hearing.md`.
 Heuristics (`../ui-ux/references/masters.md`): H2 the users' words (toggle label names the effect), H3 user control (media pauses while writing; caption and reminder settings per person), H5 error prevention, H6 recognition (description field visible at the image),
 H9 recover from errors, H10 help after repeated errors (`field.repeatedError`).
 
-Implementation: mapping of the keys in the design-system mapping (`ui-ux/references/design-system-mapping.md`).
+Implementation: mapping of the keys in the design-system mapping (`../ui-ux/references/design-system-mapping.md`).

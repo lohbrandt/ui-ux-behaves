@@ -1,7 +1,7 @@
 {
   "name": "ui-ux-behaves",
   "owner": { "name": "Steffen Lohbrandt", "url": "https://github.com/lohbrandt" },
-  "metadata": { "description": "UI/UX Behaves: design-system-agnostic UI/UX rules for Claude." },
+  "metadata": { "description": "UI/UX Behaves: design-system-agnostic UI/UX rules for any AI agent (Agent Skills format, AGENTS.md)." },
   "plugins": [
     {
       "name": "ui-ux-behaves",
