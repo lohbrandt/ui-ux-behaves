@@ -185,6 +185,15 @@ python3 tools/probe_check.py --claude haiku --kind gold  # PAID, ~0.28 USD per v
 Local models are more lenient than Haiku: a probe that goes wrong locally is worth fixing first, one
 that goes right locally still needs the paid run.
 
+When a gold probe fails and the local models see nothing, bisect it with the real judge for a few
+cents: copy the probe into a scratch eval dir once per variant (each point alone as the rubric, the
+score line changed), and let Haiku do the copying, since the copier only repeats text:
+`claude plugin eval . --eval-dir evals-bisect --model haiku --runs 1 --ablation none --no-publish
+--max-cost-usd 0.40`. 23 variants cost 0.05 USD in round 4. Haiku sometimes copies the marker lines
+too; that did not change the verdicts. The finding then: a one-word judge fails a point when the
+answer adds a correct nuance the rubric does not name (an exception, a narrower list, “again”).
+Name such nuances in the rubric, and keep gold answers in the end state.
+
 ## 5 Application
 
 The first four dimensions measure the *answer* (a spec, acceptance criteria, a review). This one
