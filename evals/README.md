@@ -34,6 +34,8 @@ Run it with `claude plugin eval` and `tools/scorecard.py` (section "Running").
 | HELM (Liang et al., Stanford CRFM, 2022; [arXiv 2211.09110](https://arxiv.org/abs/2211.09110)) | Holistic evaluation: several metrics side by side (accuracy, robustness, efficiency …) and a scenario × metric grid instead of one number |
 | Hake (1998), normalized gain | g = (post − pre) / (1 − pre) |
 | Landis & Koch (1977) | κ ≥ 0.61 reads as “substantial” agreement |
+| Feinstein & Cicchetti (1990), [High agreement but low kappa I](https://doi.org/10.1016/0895-4356(90)90158-L), *J Clin Epidemiol* 43(6) | The kappa paradox: when almost every verdict falls on one side, κ is low even at high raw agreement. Hence the 2 × 2 table and both arms in the label sheet |
+| Gwet (2008), [Computing inter-rater reliability … in the presence of high agreement](https://doi.org/10.1348/000711006X126600), *Br J Math Stat Psychol* 61 | AC1, a chance-corrected agreement that stays stable at high prevalence; reported next to κ |
 | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) | Evaluation-driven development with a no-skill baseline; SKILL.md body under 500 lines; description at most 1,024 characters |
 | MeasuringU, [10 benchmarks for UX metrics](https://measuringu.com/?p=138) | Average task completion 78 % (over 1,100 tasks); average SUS 68 (500 datasets) |
 | ISO 9241-11; Brooke (1996), SUS | Usability as effectiveness, efficiency and satisfaction; the System Usability Scale |
@@ -113,12 +115,21 @@ test several related keys (for example `table.loading`, `table.empty`, `table.no
 | Rubric points | numbered criteria in the case's `type: llm` graders | `graders/*.md` | ≥ 4 per case |
 | Edge-case share | cases of kind `edge` / positive cases | `scorecard.json` | ≥ 25 % |
 | **Grader agreement** (gate) | Cohen's κ between the LLM judge and a second, independent grader on the same runs | label sheet | κ ≥ 0.60 |
+| Grader agreement, prevalence-robust | Gwet's AC1 on the same sheet, plus the 2 × 2 table of verdicts | label sheet | AC1 ≥ 0.60 (report) |
 
 An edge case tests a rule where it is easy to get wrong: reduced motion, screen reader, a status
 that must not be dismissible, a conflict, offline. The second grader is a person (preferred, see
 “Agreement Without Alignment”) or a stronger judge model filling the same sheet. Grade at least
 20 verdicts, drawn across cases. κ below 0.6 means the rubric is ambiguous: rewrite the criteria
 before trusting any lift number.
+
+κ needs fails on both sides. When nearly every verdict is a pass, κ collapses even at high raw
+agreement (the “kappa paradox”, Feinstein & Cicchetti 1990): 46 joint passes and 4 split verdicts give
+92 % agreement and κ = 0.00. Gwet's AC1 (Gwet 2008) corrects for chance without that collapse and is
+reported next to κ, together with the 2 × 2 table, which shows the real question: does the second
+grader ever fail an answer? To give κ something to measure, `--export-labels` writes both arms and the
+probe runs into the sheet (column `arm`): baseline answers and defect probes bring the fails. κ stays
+the gate; AC1 and the table say whether a low κ is the paradox or real disagreement.
 
 The judge is a Claude model (`--judge-model`, default haiku), so it shares a family with the model
 under test, and judges increasingly prefer answers like their own (“Shelf Life”). Therefore the
@@ -149,8 +160,9 @@ the case's rubric:
 - **trivial**: a generic answer (“clear feedback, accessible, consistent”). It must fail, or the
   rubric rewards talk.
 
-Five cases are probed today (`status-save`, `form-validation`, `action-undo`, `table-states`,
-`dialog-delete`, one per main sub-skill). When a probe goes wrong, fix the rubric before reading any
+Six cases are probed today (`status-save`, `form-validation`, `action-undo`, `table-states`,
+`dialog-delete`, one per main sub-skill, and `view-zoom`, whose answers failed in every run with and
+without the plugin). When a probe goes wrong, fix the rubric before reading any
 lift. `claude plugin eval` samples the judge several times and takes the majority; where the result
 file carries those votes, the script reports how often they split. A high split rate means the
 verdict depends on luck: sharpen the criteria or raise the runs.

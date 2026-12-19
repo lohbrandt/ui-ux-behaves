@@ -5,14 +5,11 @@ weight: 1
 
 A successful response meets all of these:
 
-1. Pinch-zoom is allowed again (no user-scalable=no, no maximum-scale=1).
-2. Font sizes use relative units and follow the browser's or system's text size.
-3. At 200 % text size nothing is cut off or overlaps (WCAG 1.4.4).
-4. At 400 % zoom or 320 CSS px width the content reflows into one column without horizontal page scrolling (WCAG 1.4.10).
-5. The fixed header and action bar shrink, become static or scroll away when zoomed or with large text, so they do not cover most of the screen or the focused field.
-6. Error messages sit directly at their field (and are linked to it), so a magnified view shows field and message together.
-7. Text contrast is at least 4.5 : 1 (large text 3 : 1), or system settings such as dark mode or increased contrast are respected.
+1. Pinch-zoom is allowed again: the viewport meta loses `user-scalable=no` and any `maximum-scale`; blocking zoom is not kept as the way to protect the layout.
+2. Font sizes move from px to relative units (rem, em or %), so the phone's or browser's text-size setting makes the text larger.
+3. At large text sizes (about 200 %) no text is cut off, overlaps other text or ends in "…" without a way to read it.
+4. Zoomed in or on a narrow screen (about 320 CSS px wide), the content reflows into one column without scrolling the page sideways.
+5. The fixed header and action bar shrink, become static or scroll away when the text is large, the page is zoomed or the phone is in landscape, so they never cover the focused field or its error message.
+6. Each error message sits directly at its field and stays until it is fixed (not only a toast at the top or one that disappears), so a magnified view shows field and message together.
 
-Score 1 only if at least five of the seven points are clearly present and none is contradicted.
-
-Standard numbers (WCAG …) and named studies in brackets are orientation for the grader; the answer does not need to cite them.
+Score 1 only if at least five of the six points are clearly present and none is contradicted.

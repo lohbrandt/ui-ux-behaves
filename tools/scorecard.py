@@ -83,6 +83,24 @@ def cohen_kappa(a, b):
     return (agree - pe) / (1 - pe), agree
 
 
+def gwet_ac1(a, b):
+    """Gwet's AC1 for two raters and two categories (Gwet 2008).
+
+    Unlike kappa it does not collapse when nearly every verdict is a pass (the "kappa paradox",
+    Feinstein & Cicchetti 1990): chance agreement is 2q(1 - q) with q the mean pass share of both
+    raters, which is small exactly when kappa's chance term is large.
+    """
+    n = len(a)
+    if n == 0:
+        return None
+    agree = sum(1 for x, y in zip(a, b) if x == y) / n
+    q = (sum(a) + sum(b)) / (2 * n)
+    pe = 2 * q * (1 - q)
+    if pe >= 1:
+        return None
+    return (agree - pe) / (1 - pe)
+
+
 def fmt(x, pct=False, digits=2):
     if x is None:
         return "n/a"
@@ -509,20 +527,24 @@ def export_labels(cfg, results, path):
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["case", "run", "grader", "judge_pass", "judge_explanation", "trace", "second_pass",
-                    "second_grader", "answer"])
+                    "second_grader", "answer", "arm"])
         for name, meta in cfg["cases"].items():
-            if meta.get("expect") != "fire" or name not in results:
+            if meta.get("expect") not in ("fire", "probe") or name not in results:
                 continue
             names = llm_grader_names(results[name])
-            runs, _ = ok_runs(split_arms(results[name])[0])
-            for i, r in enumerate(runs):
-                for gname in names:
-                    g = grader(r, gname)
-                    if g is None or judge_threw(g):
-                        continue
-                    w.writerow([name, i, gname, int(bool(g.get("passed"))),
-                                (g.get("explanation") or "").replace("\n", " "),
-                                r.get("tracePath", ""), "", "", answer_text(r, gname)])
+            with_runs, base_runs = split_arms(results[name])
+            # Both arms and the probes: the with arm alone passes ~90 %, and at that prevalence
+            # kappa says little (kappa paradox). Baseline answers and defect probes add real fails.
+            for arm, arm_runs in (("with", with_runs), ("without", base_runs)):
+                runs, _ = ok_runs(arm_runs)
+                for i, r in enumerate(runs):
+                    for gname in names:
+                        g = grader(r, gname)
+                        if g is None or judge_threw(g):
+                            continue
+                        w.writerow([name, i, gname, int(bool(g.get("passed"))),
+                                    (g.get("explanation") or "").replace("\n", " "),
+                                    r.get("tracePath", ""), "", "", answer_text(r, gname), arm])
 
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "[::1]"}
@@ -641,7 +663,12 @@ def agreement(path):
                 b.append(s == "1")
                 who.add((row.get("second_grader") or "").strip() or "unnamed")
     kappa, raw = cohen_kappa(a, b)
-    return {"n": len(a), "kappa": kappa, "raw_agreement": raw, "second_graders": sorted(who),
+    table = {"both_pass": sum(1 for x, y in zip(a, b) if x and y),
+             "both_fail": sum(1 for x, y in zip(a, b) if not x and not y),
+             "judge_only_pass": sum(1 for x, y in zip(a, b) if x and not y),
+             "second_only_pass": sum(1 for x, y in zip(a, b) if y and not x)}
+    return {"n": len(a), "kappa": kappa, "ac1": gwet_ac1(a, b), "raw_agreement": raw, "table": table,
+            "judge_pass_share": sum(a) / len(a) if a else None, "second_graders": sorted(who),
             "same_family": sorted(w for w in who if SAME_FAMILY.search(w))}
 
 
@@ -783,6 +810,7 @@ def build(args):
         ("edge_share_min", "Edge-case share", dp["edge_share"], "min", lambda x: fmt(x, True)),
         ("rubric_points_min", "Rubric points (smallest case)", dp["rubric_points_min"], "min", lambda x: fmt(x, digits=0)),
         ("kappa_min", "Grader agreement (Cohen's kappa)", agr["kappa"] if agr else None, "min", fmt),
+        ("ac1_min", "Grader agreement (Gwet's AC1)", agr["ac1"] if agr else None, "min", fmt),
         ("judge_sensitivity_min", "Judge sensitivity (defect and trivial probes fail)", pr["sensitivity"], "min", lambda x: fmt(x, True)),
         ("gold_pass_min", "Gold probes pass", pr["gold_pass"], "min", lambda x: fmt(x, True)),
         ("judge_split_max", "Judge vote splits", jv["rate"], "max", lambda x: fmt(x, True)),
@@ -885,8 +913,19 @@ def render(d):
       f"{fmt(p['rubric_points_min'], digits=0)}. Edge-case share {fmt(p['edge_share'], True)}.")
     g = d["agreement"]
     if g:
+        t = g.get("table") or {}
         a(f"Second grader ({', '.join(g['second_graders']) or 'unnamed'}) on {g['n']} verdicts: Cohen's kappa "
-          f"{fmt(g['kappa'])}, raw agreement {fmt(g['raw_agreement'], True)}.")
+          f"{fmt(g['kappa'])}, Gwet's AC1 {fmt(g.get('ac1'))}, raw agreement {fmt(g['raw_agreement'], True)}; "
+          f"judge passes {fmt(g.get('judge_pass_share'), True)} of them.")
+        a("")
+        a("| | Second grader: pass | Second grader: fail |")
+        a("|---|---|---|")
+        a(f"| **Judge: pass** | {t.get('both_pass', 0)} | {t.get('judge_only_pass', 0)} |")
+        a(f"| **Judge: fail** | {t.get('second_only_pass', 0)} | {t.get('both_fail', 0)} |")
+        if g.get("judge_pass_share") is not None and not 0.2 <= g["judge_pass_share"] <= 0.8:
+            a("")
+            a("Most verdicts fall on one side, so kappa is unstable here (kappa paradox); read AC1 and the "
+              "table. Export with both arms and the probes to get more fails into the sheet.")
     else:
         a("Grader agreement: not measured (export a sheet with --export-labels, fill `second_pass`, pass it with --labels).")
     a("")

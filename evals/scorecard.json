@@ -903,6 +903,24 @@
         "desktop",
         "narrow"
       ]
+    },
+    "probe-view-zoom-gold": {
+      "expect": "probe",
+      "probe_of": "view-zoom",
+      "probe": "gold",
+      "skill": "ui-ux"
+    },
+    "probe-view-zoom-defect": {
+      "expect": "probe",
+      "probe_of": "view-zoom",
+      "probe": "defect",
+      "skill": "ui-ux"
+    },
+    "probe-view-zoom-trivial": {
+      "expect": "probe",
+      "probe_of": "view-zoom",
+      "probe": "trivial",
+      "skill": "ui-ux"
     }
   },
   "contexts": [
@@ -926,6 +944,7 @@
     "edge_share_min": 0.25,
     "rubric_points_min": 4,
     "kappa_min": 0.6,
+    "ac1_min": 0.6,
     "cost_per_lift_point_max_usd": 0.05,
     "skill_lines_max": 500,
     "task_success_min": 0.78,
