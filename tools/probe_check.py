@@ -9,6 +9,7 @@ A gold answer must pass, a defect or trivial answer must fail.
     python3 tools/probe_check.py                          # all probes, qwen3.8:27b, 3 votes
     python3 tools/probe_check.py --case form-validation --model gemma4:12b --votes 5
     python3 tools/probe_check.py --explain --case view-zoom --kind gold   # which points are missing
+    python3 tools/probe_check.py --claude haiku --kind gold               # PAID, cents: the real judge model
 
 `--explain` asks instead for the criteria the model counts as met (JSON), the same prompt the
 second judge of `scorecard.py` uses; use it to find out why a gold answer fails.
@@ -20,6 +21,7 @@ the changed probes stays the real check. Exit code 1 when any probe went the wro
 import argparse
 import json
 import re
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
@@ -62,12 +64,29 @@ def harness_vote(url, model, criterion, output, seed, temperature):
     req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json"})
     with _opener(url).open(req, timeout=600) as resp:
-        word = json.loads(resp.read().decode("utf-8"))["message"]["content"].strip().upper()
+        word = re.sub(r"[^A-Z]", "", json.loads(resp.read().decode("utf-8"))["message"]["content"].upper())
     if word.startswith("PASS"):
         return True
     if word.startswith("FAIL"):
         return False
     return None
+
+
+def claude_vote(model, criterion, output, cost):
+    """One vote from a Claude model through `claude -p` (PAID, a fraction of a cent with haiku):
+    the same one-word prompt, no tools, a one-line system prompt."""
+    prompt = HARNESS_PROMPT.format(criterion=criterion, n=len(output), output=output)
+    res = subprocess.run(
+        ["claude", "-p", "--model", model, "--output-format", "json", "--tools", "",
+         "--system-prompt", "You are a strict grader.", "--no-session-persistence"],
+        input=prompt, capture_output=True, text=True, timeout=300)
+    try:
+        out = json.loads(res.stdout)
+    except ValueError:
+        return None
+    cost[0] += out.get("total_cost_usd") or 0.0
+    word = re.sub(r"[^A-Z]", "", (out.get("result") or "").upper())
+    return True if word.startswith("PASS") else False if word.startswith("FAIL") else None
 
 
 def main():
@@ -80,12 +99,16 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--explain", action="store_true", help="ask which criteria are met, with a reason")
     ap.add_argument("--ollama-url", default=None)
+    ap.add_argument("--claude", metavar="MODEL",
+                    help="PAID: vote with this Claude model via `claude -p` (e.g. haiku, the harness judge)")
     args = ap.parse_args()
 
     url = ollama_base_url(args.ollama_url)
     evals = Path(args.evals)
     wrong = 0
-    print(f"model ollama:{args.model}, {args.votes} votes, mode {'explain' if args.explain else 'harness'}")
+    cost = [0.0]
+    who = f"claude:{args.claude}" if args.claude else f"ollama:{args.model}"
+    print(f"model {who}, {args.votes} votes, mode {'explain' if args.explain and not args.claude else 'harness'}")
     for d in sorted(evals.glob("probe-*-*")):
         m = re.fullmatch(r"probe-(.+)-(gold|defect|trivial)", d.name)
         if not m or (args.case and m.group(1) not in args.case) or (args.kind and m.group(2) not in args.kind):
@@ -100,7 +123,9 @@ def main():
         rubric = body_without_frontmatter(crit.read_text(encoding="utf-8")).strip()
         votes, reasons = [], []
         for i in range(args.votes):
-            if args.explain:
+            if args.claude:
+                v = claude_vote(args.claude, rubric, answer, cost)
+            elif args.explain:
                 v, why = ollama_judge(url, args.model, rubric, answer, seed=i + 1, temperature=args.temperature)
                 reasons.append(why)
             else:
@@ -115,6 +140,8 @@ def main():
         for r in reasons:
             if r:
                 print(f"        - {r}")
+    if args.claude:
+        print(f"cost of the claude votes: {cost[0]:.4f} USD")
     print("all probes went the expected way" if not wrong else f"{wrong} probe(s) went the wrong way")
     return 1 if wrong else 0
 
