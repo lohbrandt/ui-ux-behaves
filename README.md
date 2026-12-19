@@ -60,7 +60,19 @@ adults, phishing, dark patterns, family helpers in banking), cited in
 - **Scope:** It is an instruction and reference suite. The plugin consists of Markdown and JSON —
   instructions, references, and examples. It executes no code of its own, sends no data, and
   calls no external service. The repository also holds a maintainer script for the evals
-  (`tools/scorecard.py`); the plugin never loads or runs it.
+  (`tools/scorecard.py`) and the axe-core checks below (`tools/axe/`); the plugin never loads or
+  runs them.
+
+## Automated checks (ACT rules and axe-core)
+
+Where a rule names something a machine can measure, the suite also ships it as a W3C
+[ACT rule](https://www.w3.org/TR/act-rules-format-1.1/) in `act-rules/` and as a custom
+[axe-core](https://github.com/dequelabs/axe-core) rule in `tools/axe/uxb-axe-rules.js`, so a
+product's own test suite can check it on every build. The first three cover the tenth group:
+targets of at least 44 × 44 CSS px (`touch.target`), a visible word on every button and link, and
+no control that appears only on hover (both `control.visible`). Each ACT rule carries passed,
+failed and inapplicable test cases; `node tools/axe/run.js` runs them against the axe checks.
+See `act-rules/README.md`.
 
 ## Core concept
 

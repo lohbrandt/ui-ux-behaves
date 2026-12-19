@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Appointments (demo with typical traps)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; }
+  .icon { width: 20px; height: 20px; padding: 0; border: 0; background: none; }
+  tr .row-action { opacity: 0; }
+  tr:hover .row-action { opacity: 1; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ok { min-height: 48px; min-width: 120px; }
+</style>
+</head>
+<body>
+  <header>
+    <button class="icon" aria-expanded="false">☰<span class="sr-only">Menu</span></button>
+  </header>
+  <main>
+    <h1>Appointments</h1>
+    <table>
+      <tr>
+        <td>Mon 9:00, counselling</td>
+        <td><button class="icon" aria-label="Edit">✎</button></td>
+        <td><button class="icon row-action" aria-label="Delete">🗑</button></td>
+      </tr>
+    </table>
+    <button class="ok">New appointment</button>
+  </main>
+</body>
+</html>
