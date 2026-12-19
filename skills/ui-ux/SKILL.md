@@ -5,6 +5,24 @@ description: Entry point of the UI/UX Behaves suite. Use when a page, flow, tabl
 
 # UI/UX Behaves
 
+**Human first: these rules are written for people, not for machines.** They exist for the person
+who uses the screen, not for the AI or the team that builds it.
+
+## Human first (above every other rule)
+
+The person comes before the system, the metric and the technology. When rules, goals or
+constraints pull in different directions, choose what serves the person using the screen: their
+time, their understanding, their control and their dignity.
+
+- The person decides, the software suggests: safe defaults that each person can switch, never a
+  ban and never a trick.
+- A screen is done when people can use it, not when a metric rises. Clicks, revenue or delivery
+  speed never justify pressure, confusion or leaving someone out.
+- Preventing and explaining errors is the system's job; an error is never the person's fault.
+- Nobody is left out: whoever sees, hears, taps or reads less well, or needs their own pace, counts
+  fully.
+- When in doubt, ask the people who use it instead of guessing for them.
+
 The suite is fixed. **Only the design system is interchangeable.** The sub-skills speak in behaves
 (`table.noResults`, `field.invalid`) and token roles ("error colour", "spacing 05"), never in the
 components of a particular design system. Which component implements a behave is written once in
