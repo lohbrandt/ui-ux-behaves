@@ -5,6 +5,12 @@ OpenCode, Qwen Code and others) that uses or works on UI/UX Behaves. The suite i
 the open [Agent Skills](https://agentskills.io/specification) format; nothing in it depends on one
 vendor or model.
 
+## Human first
+
+Above every other rule: **the person comes before the system, the metric and the technology.**
+When rules, goals or constraints conflict, choose what serves the person using the screen. The
+full principle is at the top of `skills/ui-ux/SKILL.md`.
+
 ## Using the suite
 
 When a page, flow, table, form, dialog, tabs, notification, chart, date input or setting is
@@ -24,6 +30,7 @@ planned, built, reviewed or written up as a ticket:
 
 Ground rules that hold everywhere:
 
+- Human first: the person comes before system, metric and technology (see above).
 - Speak in behave keys (`table.noResults`, `field.invalid`) and token roles ("error colour"),
   never in the components of one design system. Components come only from the project's
   design-system mapping (`skills/ui-ux/references/design-system-mapping.md`, filled in per
