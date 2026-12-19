@@ -5,9 +5,12 @@ description: Entry point of the UI/UX Behaves suite. Use when a page, flow, tabl
 
 # UI/UX Behaves
 
+**Human first: these rules are written for people, not for machines.** They exist for the person
+who uses the screen, not for the AI or the team that builds it.
+
 ## Human first (above every other rule)
 
-**The person comes before the system, the metric and the technology.** When rules, goals or
+The person comes before the system, the metric and the technology. When rules, goals or
 constraints pull in different directions, choose what serves the person using the screen: their
 time, their understanding, their control and their dignity.
 

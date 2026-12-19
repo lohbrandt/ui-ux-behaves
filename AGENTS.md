@@ -7,6 +7,9 @@ vendor or model.
 
 ## Human first
 
+These rules are written for people, not for machines: they exist for the person who uses
+the screen, not for the AI that builds it.
+
 Above every other rule: **the person comes before the system, the metric and the technology.**
 When rules, goals or constraints conflict, choose what serves the person using the screen. The
 full principle is at the top of `skills/ui-ux/SKILL.md`.
