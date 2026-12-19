@@ -167,6 +167,24 @@ lift. `claude plugin eval` samples the judge several times and takes the majorit
 file carries those votes, the script reports how often they split. A high split rate means the
 verdict depends on luck: sharpen the criteria or raise the runs.
 
+The harness judge sees only the rubric and the answer, not the task, and replies with one word
+(PASS or FAIL) without reasoning first. A rubric therefore describes the end state, not the change:
+“pinch-zoom works, the viewport meta has no `user-scalable=no`”, not “zoom is allowed again” or “the
+removed focus ring comes back”; the judge cannot see what was there before. Keep one check per
+point and no either/or branches inside a point. In round 3 the three rubrics written as changes
+(`form-validation`, `table-states`, `view-zoom`) failed their gold answers (gold probes 50 %).
+
+Before a paid probe run, check the probes for free with a local model:
+
+```sh
+python3 tools/probe_check.py                         # all probes, ollama qwen3.8:27b, 3 votes
+python3 tools/probe_check.py --case view-zoom --explain   # which points the model counts as missing
+python3 tools/probe_check.py --claude haiku --kind gold  # PAID, ~0.28 USD per vote; did not reproduce the harness verdicts
+```
+
+Local models are more lenient than Haiku: a probe that goes wrong locally is worth fixing first, one
+that goes right locally still needs the paid run.
+
 ## 5 Application
 
 The first four dimensions measure the *answer* (a spec, acceptance criteria, a review). This one
@@ -262,7 +280,7 @@ and it shrinks when the model gets better on its own.
    `scorecard.json` with its keys, kind and contexts. The script warns about cases without an entry.
 3. Per sub-skill at least one `edge` case and one near-miss negative (`near` names the sub-skill).
 4. Rubrics: four to six numbered, observable criteria, each traceable to a rule in the skill; no
-   criterion that only restates the prompt. Write them after reading about ten real answers (with
+   criterion that only restates the prompt. Write each as the end state with one check (section 4). Write them after reading about ten real answers (with
    and without the plugin), not before, and change them in commits of their own, so that a lift
    change can be traced to the rubric or to the skill.
 5. Probes: when a rubric changes, update its probe copies (`probe-<case>-*/graders/criteria.md`).
