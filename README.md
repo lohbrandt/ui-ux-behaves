@@ -6,6 +6,16 @@ agent-agnostic: the skills follow the open [Agent Skills](https://agentskills.io
 format and work in Codex, Cursor, Gemini CLI, GitHub Copilot, Claude Code and other agents.
 Any agent starts at [`AGENTS.md`](AGENTS.md).
 
+## Human first
+
+These rules are written for people, not for machines: they exist for the person who uses
+the screen, not for the AI that builds it.
+
+The one rule above all others: **the person comes before the system, the metric and the
+technology.** The person decides and the software suggests; a screen is done when people can use
+it, not when a metric rises; errors are the system's job, never the person's fault; and nobody is
+left out. Every other rule in the suite serves this one (`skills/ui-ux/SKILL.md`).
+
 ## Purpose
 
 UI/UX Behaves provides rules for the states that a screen can be in and for how those states
