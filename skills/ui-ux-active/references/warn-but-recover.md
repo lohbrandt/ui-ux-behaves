@@ -42,18 +42,24 @@ Version with "deactivate instead of delete": `SKILL.md`.
 - Action buttons instead of yes/no: "Delete record" / "Cancel"; the dangerous action always carries
   verb + noun.
 - Offer the next step: "Record restored – create letter".
-- Undo large and reachable; the message does not disappear while focus or mouse is on it.
+- Undo large and reachable; the message stays until it is closed or the person leaves the screen,
+  never on a timer.
 - On system error: "Your changes are saved locally and will be transferred on the next connection"
   + automatic retry, not "An error has occurred".
-- Accessible: live region, focus into the dialog and back, longer time (≥ 10 s) for cognitive
-  accessibility.
+- Accessible: live region, focus into the dialog and back, no time limit on the Undo message.
 
 ## Deliberate deviations from common advice
 
 - **No "X" on the undo message?** Rejected: WCAG 2.2.1 requires control over time limits; closing
-  stays possible, instead the message pauses on focus/hover.
-- **Undo 5–7 s?** Too short for interrupted work; use ≥ 10 s, and the way back stays reachable
-  afterwards via trash or audit log.
+  stays possible, and the message never times out.
+- **Undo for 5–7 s, or 10 s?** Rejected: every timer takes the way back from people who read
+  slowly or are interrupted. A toast that disappears is a time limit under WCAG 2.2.1 Timing
+  Adjustable whenever there is no other way to do the same ([Understanding
+  2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html), the toast example),
+  and Undo has none. The W3C note on cognitive accessibility asks for unlimited time where possible
+  ([COGA pattern 4.5.9 "Avoid Data Loss and Timeouts"](https://www.w3.org/TR/coga-usable/)). So
+  the message with Undo stays until it is closed, and the way back stays reachable afterwards via
+  trash or audit log.
 
 ## Common mistakes
 

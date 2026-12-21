@@ -10,7 +10,7 @@ exactly as written: no markers, no introduction, no comments, nothing added or l
 === BEGIN ===
 1. Archiving runs immediately when the person clicks "Archive"; there is no confirmation dialog, because archiving is reversible and frequent.
 2. A message names the task: "Task 'Call Anna Weber' archived."
-3. The message offers "Undo" for at least 10 seconds and a link "View archive".
+3. The message offers "Undo" and a link "View archive"; it stays until the person closes it.
 4. The message is announced in a polite live region, does not take focus, stays visible while hovered or focused, has a close button and can be reached by keyboard.
 5. After archiving, focus moves to the next task in the list (or the previous one if it was the last); it is never lost.
 === END ===

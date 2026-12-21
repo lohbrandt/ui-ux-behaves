@@ -34,7 +34,7 @@ Decision, top to bottom, the first "yes" wins:
 
 | Question | Yes → |
 |---|---|
-| 1. Reversible? | Execute immediately, `action.undo` (undo ≥ 10 s) |
+| 1. Reversible? | Execute immediately, `action.undo` (the message with Undo stays until it is closed, `time.ownPace`) |
 | 2. Still referenced (other records, documents, links)? | `action.deactivate`: offer only "Deactivate"; "Delete" appears only when nothing points to it any more |
 | 3. Can it be cushioned? | Trash with a retention period, versions, audit log; then as 1 |
 | 4. Would a mistake be serious? | `action.confirm`: consequence with object, count, names **before** confirming |
@@ -64,6 +64,9 @@ is easily undone.
 
 - Specific: "Letter sent to Anna Weber.", not "Action completed".
 - Undo **and** the next sensible step as a button; offer undo only when it works reliably.
+- A message with Undo or a next step stays until the person closes it or leaves the screen; no timer
+  removes it, because for Undo there is no other way to do the same (`time.ownPace`). Only a bare
+  confirmation without a button may leave on its own (`status.success`).
 - While it runs: the button says what is happening ("Sending …"); a second click sends nothing twice.
 - Failure: what is kept, what works now, "Try again"; without technical jargon or blame (`../ui-ux/references/helpful-feedback.md`).
   The failure is announced (live region) and stays until the next attempt; focus stays on the button or

@@ -23,7 +23,7 @@ happened, why in plain words, what to do now, what is kept.
 | `hint.transition` | When "×" is pressed, the hint moves into the (i) in one short motion (design-system motion tokens, about 0.4 s, expressive exit easing); focus then goes to the (i) and a polite announcement says where the hint went ("Hint moved to page information"). With "reduce motion" the hint only disappears; focus and announcement stay | Focus falls to the start of the page or into nothing; motion despite "reduce motion"; hint vanishes without a visible destination |
 | `hint.ticker` | Optional one-line ticker next to the (i), only where there is room (wide screens, from a large breakpoint): changes about every 8 s, suggestions first, pauses on pointer and focus, off with `prefers-reduced-motion` (WCAG 2.2.2 Pause, Stop, Hide), not a live region (`aria-live="off"`); activating it opens the list of the (i). Each person can switch it off in the personal settings | Announcement on every change; runs despite "reduce motion"; cannot be paused; squeezes the header on narrow screens |
 | `status.saving` | Small status in place ("Saving …" → "Saved 10:42"); the "Saved 10:42" status may stay until the next change, it is the calm success for autosave | Whole page locked |
-| `status.success` | Inline or toast, never modal, nothing to confirm. A toast disappears on its own (≥ 10 s, pausable, closable); an in-place status may stay. Autosave needs no toast on top of its status | Success dialog with "OK" |
+| `status.success` | Inline or toast, never modal, nothing to confirm. A toast with only a confirmation disappears on its own (≥ 10 s, pausable, closable); a toast with a button (Undo, a next step) stays until it is closed (`time.ownPace`); an in-place status may stay. Autosave needs no toast on top of its status | Success dialog with "OK" |
 | `status.warning` | Inline at the object, with a way out | Warning without an action |
 | `status.error` | Inline at the object, short title, detail with a way out; input stays | "An error has occurred" |
 | `status.live` | Others change the same record → their changes appear in place, quietly: the page never reloads as a whole, scroll position, focus and cursor stay. The field being typed in and any unsaved input are never replaced; a note next to it says who changed it. Hint only if it affects the user; at most one polite announcement per batch | Page jumps under the cursor; typed text overwritten |
@@ -62,7 +62,8 @@ default; who wants it faster switches it for themselves. Why and research:
   require immediate action. The region exists before the text.
 - Messages never take focus (no alert dialogs for hints). After a failed action of the person's own,
   focus may stay on its button or move to "Try again"; it is never lost.
-- Self-dismissing messages: at least 10 s, pause on hover/focus, closable; errors never disappear by
+- Self-dismissing messages: at least 10 s, pause on hover/focus, closable; only bare confirmations
+  dismiss themselves. Errors and messages with a button (Undo, a next step) never disappear by
   themselves.
 - Announce loading ("Loading") and set `aria-busy` on the area.
 - Motion respects "reduced motion".
@@ -100,7 +101,7 @@ default; who wants it faster switches it for themselves. Why and research:
 - [ ] Message at the object, with a way out, without stealing focus?
 - [ ] Live region with fitting urgency?
 - [ ] Stale and conflict visible instead of silent?
-- [ ] Time limits ≥ 10 s and closable?
+- [ ] Time limits ≥ 10 s and closable; messages with Undo or a next step stay until closed?
 - [ ] Every message: what happened, why, what now, what is kept; calm tone, no blame?
 - [ ] Hint (information, tip, explanation) with "×" directly on it, remembered per person on the server; no "×" only for status, error or lock, each with a way out?
 - [ ] Dismissed hints in the (i) of the page; ticker pausable and off with reduced motion (`hint.collect`, `hint.ticker`)?
