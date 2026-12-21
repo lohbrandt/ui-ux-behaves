@@ -33,7 +33,7 @@ error already shown. Parse tolerantly: spaces, groups, upper/lower case.
 | `form.submitting` | Submit button shows progress, double click has no effect |
 | `form.submitSuccess` | Specific, with next step (`ui-ux-active`) |
 | `form.submitFailed` | Input stays, reason in user language, "Try again" |
-| `form.dirty` / `form.dirtyGuard` | Unsaved changes visible; ask on leaving ("Discard changes" / "Keep editing") |
+| `form.dirty` / `form.dirtyGuard` | Unsaved changes visible as text ("Unsaved changes" next to Save), gone after saving; colour alone is not enough. Leaving with unsaved changes (in-app link, browser back) asks in the app's own dialog: "Keep editing" (initial focus, also Escape) and "Discard changes"; never `window.confirm` (its buttons cannot be named). The browser's leave prompt only for reload and closing the tab. Nothing changed → no question. Where `form.autosave` keeps a draft that comes back, leaving needs no question as long as the draft is stored; the status says it is a draft, not saved |
 | `form.autosave` | Where interruptions are frequent (data entry on the phone): draft saved automatically, state visible ("Saved 10:42") |
 
 **Default: the submit button stays enabled.** A disabled button does not explain what is missing,

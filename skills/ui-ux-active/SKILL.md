@@ -64,7 +64,10 @@ is easily undone.
 
 - Specific: "Letter sent to Anna Weber.", not "Action completed".
 - Undo **and** the next sensible step as a button; offer undo only when it works reliably.
+- While it runs: the button says what is happening ("Sending …"); a second click sends nothing twice.
 - Failure: what is kept, what works now, "Try again"; without technical jargon or blame (`../ui-ux/references/helpful-feedback.md`).
+  The failure is announced (live region) and stays until the next attempt; focus stays on the button or
+  moves to "Try again", never to the start of the page.
 
 In detail (four strategies, mistakes, measuring): `references/warn-but-recover.md`.
 
