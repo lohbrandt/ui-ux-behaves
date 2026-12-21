@@ -169,6 +169,18 @@ agent can run them; in Claude Code they are also commands.
 The audit patterns come from a plain JSON config; `examples/audit-config.carbon-react.json`
 is a starting point for IBM Carbon with React. The same config can run as a check in CI.
 
+## In practice
+
+A first field report: a prototype that explains a treatment cost plan to patients on their phone,
+checked with `walkthrough`, `copy-check` and `review` over four rounds in December 2026
+(`examples/field-report-cost-estimate.md`, anonymised). The early rounds, with version 1.6.0, found
+what patients pay themselves hidden at the bottom of the page, a success message on top of "Send", and an error
+text that pushed "Apply" away just as people tapped it. Checked again with 1.13.1, the newer rules
+found three things the old version had missed: messages with "Undo" that left after 10 seconds
+(`time.ownPace`), typed values that were lost on reload (`form.dirty`, `form.autosave`) and tap
+targets below 44 px (`touch.target`). Three eval cases were written from these findings. The report
+itself names what is still missing: a test with real patients.
+
 ## Requirements
 
 - An AI agent that reads Agent Skills (`SKILL.md`), or any agent that can read Markdown files from
