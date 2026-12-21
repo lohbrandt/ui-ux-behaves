@@ -85,4 +85,4 @@ Heuristics (`../ui-ux/references/masters.md`): H1 as-of time and period visible,
 question, H8 a key figure or table when a chart adds nothing.
 
 Implementation: the mapping of these keys in your design system mapping
-(`references/design-system-mapping.md`).
+(`../ui-ux/references/design-system-mapping.md`).

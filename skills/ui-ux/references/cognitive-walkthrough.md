@@ -98,11 +98,11 @@ Result: FAIL (Q2)
   high; a failure with a visible alternative is medium.
 - Track the findings where the team tracks work. Re-walk the task after the fix.
 
-## Alone, or with Claude
+## Alone, or with an AI agent
 
-The method is built for a group, but one reviewer can do it, and Claude can run it on screenshots,
-an aria snapshot or the running app (`/ui-ux-behaves:walkthrough`). Then Claude takes all roles,
+The method is built for a group, but one reviewer can do it, and an AI agent can run it on
+screenshots, an aria snapshot or the running app (`references/walkthrough.md`). Then the agent takes all roles,
 says which user description and step list it used and where they came from, and marks every answer
 it could not judge from the material ("Q4 not judgeable: no screenshot after the click"). A solo or
-Claude walkthrough prepares the group session; it does not replace it, and neither replaces testing
+agent walkthrough prepares the group session; it does not replace it, and neither replaces testing
 with real users.

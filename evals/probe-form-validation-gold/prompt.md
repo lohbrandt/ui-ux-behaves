@@ -13,5 +13,5 @@ exactly as written: no markers, no introduction, no comments, nothing added or l
 3. On submit with errors, an error summary appears at the top with a link to each invalid field; focus moves to the summary and it is announced to screen readers. The messages at the fields stay.
 4. "Checking …" appears only while the server checks the customer number for duplicates. A success tick appears only for password and IBAN, not on every field.
 5. All fields are required except phone, whose label reads "Phone (optional)"; there are no asterisks.
-6. The focus ring is visible on every field again. Each field has aria-invalid when it has an error and aria-describedby pointing to its message.
+6. The focus ring is visible on every field. Each field has aria-invalid when it has an error and aria-describedby pointing to its message.
 === END ===

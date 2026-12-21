@@ -21,7 +21,7 @@ Routine goes straight to `successBehave`.
 - **Tiered confirmation:** routine → undo message; consequential → confirmation; catastrophic →
   additionally typing or re-authentication.
 - **Forgiveness:** reversibility (undo, trash, deactivate), safety nets (confirmation, versions,
-  autosave, audit log), friendly failure (action-oriented, without blame; `../../ui-ux/references/helpful-feedback.md`).
+  autosave, audit log), friendly failure (action-oriented, without blame; `../ui-ux/references/helpful-feedback.md`).
 - **Peak-end rule:** people remember the peak and the end; so it ends with a helpful close.
 - **Guide instead of forbid:** the safe choice as default, clear language, no manipulation.
 

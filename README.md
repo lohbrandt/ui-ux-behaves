@@ -1,7 +1,20 @@
 # UI/UX Behaves
 
 A rule suite for planning, building, and reviewing UI screens: tables, forms, date inputs,
-user actions, system feedback, tabs, and dialogs. It is design-system-agnostic.
+user actions, system feedback, tabs, and dialogs. It is design-system-agnostic and
+agent-agnostic: the skills follow the open [Agent Skills](https://agentskills.io/specification)
+format and work in Codex, Cursor, Gemini CLI, GitHub Copilot, Claude Code and other agents.
+Any agent starts at [`AGENTS.md`](AGENTS.md).
+
+## Human first
+
+These rules are written for people, not for machines: they exist for the person who uses
+the screen, not for the AI that builds it.
+
+The one rule above all others: **the person comes before the system, the metric and the
+technology.** The person decides and the software suggests; a screen is done when people can use
+it, not when a metric rises; errors are the system's job, never the person's fault; and nobody is
+left out. Every other rule in the suite serves this one (`skills/ui-ux/SKILL.md`).
 
 ## Purpose
 
@@ -105,7 +118,7 @@ mapping file rather than the rules. A filled-in mapping for IBM Carbon with Reac
 Each rule added since 1.7.0 has an eval case under `evals/<case>/` (`prompt.md` with a realistic
 request, `graders/` with a check that the right sub-skill was loaded and a rubric for the rule).
 Negative cases (`evals/neg-*`) check that the suite stays out of requests it has nothing to say
-about. Run them with `claude plugin eval .`; it compares against a run without the plugin.
+about. Today they run with `claude plugin eval .` (Claude Code); it compares against a run without the plugin.
 
 `evals/README.md` defines how the skills are measured: skill lift with and without the plugin,
 trigger recall and false triggers, coverage of the behave catalogue, rubric depth, grader
@@ -113,51 +126,84 @@ agreement and checks of the LLM judge itself (gold, defective and trivial probe 
 threshold, grounded in SkillsBench and related research. `tools/scorecard.py` turns the eval
 results into that scorecard and can act as a gate in CI.
 
-## Commands
+To check that the skills work outside Claude, `tools/agent_check.py` plays a plain Agent Skills
+client with a local [Ollama](https://ollama.com) model: it picks skills from their descriptions,
+answers each case with and without them, and a judge model from another family grades both with
+the case's rubric. It costs nothing but local compute and reports routing accuracy, pass rate and
+lift; the JSON file keeps every answer and the judge's reasons.
 
-| Command | What it does |
+## Procedures
+
+Four procedures live as reference files in the entry skill (`skills/ui-ux/references/`), so every
+agent can run them; in Claude Code they are also commands.
+
+| Procedure (Claude Code command) | What it does |
 |---|---|
-| `/ui-ux-behaves:review` | Reviews a page, component, URL, or screenshot against the behaviours and the master principles; returns findings with severity, term, and fix, plus acceptance criteria |
-| `/ui-ux-behaves:walkthrough` | Runs a cognitive walkthrough of one task from a newcomer's view: four questions per step, a recording sheet per step, findings, and acceptance criteria |
-| `/ui-ux-behaves:audit` | Counts source patterns that break behaviours (spinner over an area, toggle inside a submitted form, disabled submit, "Are you sure?") and keeps them from growing against a baseline |
-| `/ui-ux-behaves:copy-check` | Finds stuttering copy — the same word repeated in elements close together on screen — and rewrites the block |
+| `review.md` (`/ui-ux-behaves:review`) | Reviews a page, component, URL, or screenshot against the behaviours and the master principles; returns findings with severity, term, and fix, plus acceptance criteria |
+| `walkthrough.md` (`/ui-ux-behaves:walkthrough`) | Runs a cognitive walkthrough of one task from a newcomer's view: four questions per step, a recording sheet per step, findings, and acceptance criteria |
+| `audit.md` (`/ui-ux-behaves:audit`) | Counts source patterns that break behaviours (spinner over an area, toggle inside a submitted form, disabled submit, "Are you sure?") and keeps them from growing against a baseline |
+| `copy-check.md` (`/ui-ux-behaves:copy-check`) | Finds stuttering copy — the same word repeated in elements close together on screen — and rewrites the block |
 
 The audit patterns come from a plain JSON config; `examples/audit-config.carbon-react.json`
 is a starting point for IBM Carbon with React. The same config can run as a check in CI.
 
 ## Requirements
 
-- A Claude Code environment that supports plugins and skills.
+- An AI agent that reads Agent Skills (`SKILL.md`), or any agent that can read Markdown files from
+  the project.
 - A design system to map behave keys to. A mapping file is required before applying the rules;
-  use `references/design-system-mapping.md` or start from `examples/`.
+  use `skills/ui-ux/references/design-system-mapping.md` or start from `examples/`.
 
 ## Installation
 
-In Claude Code, run one command at a time.
+The nine folders under `skills/` belong together: install all of them side by side, because the
+sub-skills point to the entry skill's references.
 
-Step 1 — add the marketplace:
+**Claude Code** — as a plugin, one command at a time:
 
 ```
 /plugin marketplace add lohbrandt/ui-ux-behaves
 ```
 
-Step 2 — after step 1 reports success, install the plugin:
+After that reports success:
 
 ```
 /plugin install ui-ux-behaves@ui-ux-behaves
 ```
 
+**Codex, Cursor, Gemini CLI and other agents that read `.agents/skills/`** — clone the repository
+once and link the skills into your user folder (or into `.agents/skills/` of one project):
+
+```
+git clone https://github.com/lohbrandt/ui-ux-behaves.git
+mkdir -p ~/.agents/skills
+for d in ui-ux-behaves/skills/*/; do ln -s "$PWD/$d" ~/.agents/skills/; done
+```
+
+`git pull` in the clone updates every agent at once. Codex reads `.agents/skills/` in the project
+and `~/.agents/skills/` ([docs](https://developers.openai.com/codex/skills/)), Gemini CLI reads the
+same folders next to `.gemini/skills/` ([docs](https://geminicli.com/docs/cli/skills/)), Cursor
+next to `.cursor/skills/` ([docs](https://cursor.com/docs/context/skills)). For GitHub Copilot in
+VS Code, see its [skill locations](https://code.visualstudio.com/docs/copilot/customization/agent-skills).
+If your tool copies instead of linking, copy all nine folders.
+
+**Agents without skill support** — add one line to the project's own `AGENTS.md` (or the rules
+file your agent reads): "For UI work, follow `skills/ui-ux/SKILL.md` from UI/UX Behaves at
+<path>", with the path to your clone.
+
+Check the skills after a change with `python3 tools/check_skills.py` (standard library only).
+
 ## Usage
 
-Ask Claude to plan, build, or review a screen, for example:
+Ask your agent to plan, build, or review a screen, for example:
 
 - "Review the settings page against the UI/UX rules."
 - "Write acceptance criteria for the invoice list."
 
-Claude loads the entry skill and the matching sub-skill automatically. To connect your design
-system, copy `skills/ui-ux/references/design-system-mapping.md` into your design-system skill and
-fill in the component for each key, or start from the Carbon example in `examples/`. Then ask
-Claude to check the mapping against the catalogue.
+The agent loads the entry skill and the matching sub-skill from their descriptions. To connect
+your design system, copy `skills/ui-ux/references/design-system-mapping.md` into your
+design-system skill and fill in the component for each key, or start from the Carbon example in
+`examples/`. Then ask the agent to check the mapping against the catalogue.
 
 ## Data and privacy
 

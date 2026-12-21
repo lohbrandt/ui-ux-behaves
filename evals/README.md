@@ -167,6 +167,40 @@ lift. `claude plugin eval` samples the judge several times and takes the majorit
 file carries those votes, the script reports how often they split. A high split rate means the
 verdict depends on luck: sharpen the criteria or raise the runs.
 
+The harness judge sees only the rubric and the answer, not the task, and replies with one word
+(PASS or FAIL) without reasoning first. A rubric therefore describes the end state, not the change:
+“pinch-zoom works, the viewport meta has no `user-scalable=no`”, not “zoom is allowed again” or “the
+removed focus ring comes back”; the judge cannot see what was there before. Keep one check per
+point and no either/or branches inside a point. In round 3 the three rubrics written as changes
+(`form-validation`, `table-states`, `view-zoom`) failed their gold answers (gold probes 50 %).
+
+Before a paid probe run, check the probes for free with a local model:
+
+```sh
+python3 tools/probe_check.py                         # all probes, ollama qwen3.8:27b, 3 votes
+python3 tools/probe_check.py --case view-zoom --explain   # which points the model counts as missing
+python3 tools/probe_check.py --claude haiku --kind gold  # PAID, ~0.28 USD per vote; did not reproduce the harness verdicts
+```
+
+Local models are more lenient than Haiku: a probe that goes wrong locally is worth fixing first, one
+that goes right locally still needs the paid run.
+
+When a gold probe fails and the local models see nothing, bisect it with the real judge for a few
+cents: copy the probe into a scratch eval dir once per variant (each point alone as the rubric, the
+score line changed), and let Haiku do the copying, since the copier only repeats text:
+`claude plugin eval . --eval-dir evals-bisect --model haiku --runs 1 --ablation none --no-publish
+--max-cost-usd 0.40`. 23 variants cost 0.05 USD in round 4. Haiku sometimes copies the marker lines
+too; that did not change the verdicts. The finding then: a one-word judge fails a point when the
+answer adds a correct nuance the rubric does not name (an exception, a narrower list, “again”).
+Name such nuances in the rubric, and keep gold answers in the end state.
+
+The judge model matters more than any wording. In round 4, with the same rubrics and answers, Haiku
+gave the form-validation and view-zoom gold probes 1 of 6 and 2 of 6 passing votes, and its votes on
+single points looked like coin flips. Sonnet as judge (`--judge-model sonnet`) gave 63 of 63 votes
+the expected way on gold, defect and trivial probes, at about 0.005 USD per run instead of 0.0003 (the
+agent run costs 0.06–0.13 USD either way). Results judged by different models are not comparable:
+switch the judge only together with a full run, and note it in the result.
+
 ## 5 Application
 
 The first four dimensions measure the *answer* (a spec, acceptance criteria, a review). This one
@@ -205,14 +239,17 @@ gated, until the catalogue has grown.
 
 ## Running
 
-The evals run on your machine with your Claude sign-in.
+The evals run on your machine with your Claude sign-in. Sonnet is the judge from the round-5 full run on
+(Steffen, 2026-12-19): it gave 63 of 63 probe votes the expected way where Haiku flipped (section 4).
+Mix no results judged by Haiku into a Sonnet scorecard; earlier files are a baseline only after a
+full re-run.
 
 ```sh
 # 1. Positive cases, with and without the plugin, 5 runs each
-claude plugin eval . --runs 5 --json evals/results/positive.json
+claude plugin eval . --runs 5 --judge-model sonnet --json evals/results/positive.json
 
 # 2. Negative cases: no baseline needed
-claude plugin eval . --tag negative --ablation none --runs 5 --json evals/results/negative.json
+claude plugin eval . --tag negative --ablation none --runs 5 --judge-model sonnet --json evals/results/negative.json
 
 # 3. Scorecard
 python3 tools/scorecard.py evals/results/positive.json evals/results/negative.json \
@@ -236,12 +273,12 @@ those cases with the plugin and list the result after the earlier file; the scri
 earlier baseline arm for any case whose newer result has none:
 
 ```sh
-claude plugin eval . --case 'status-*' --ablation none --runs 3 --json evals/results/round.json
+claude plugin eval . --case 'status-*' --ablation none --runs 3 --judge-model sonnet --json evals/results/round.json
 python3 tools/scorecard.py evals/results/positive.json evals/results/round.json
 ```
 
 Step 1 also runs the negative cases and the probes; that is harmless and only costs their baseline
-arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --json
+arm. To run the probes alone: `claude plugin eval . --tag probe --ablation none --runs 3 --judge-model sonnet --json
 evals/results/probes.json`, then pass that file to the scorecard as well.
 
 Note the model and the judge model with every result (`--model`, `--judge-model`); the scorecard
@@ -262,7 +299,7 @@ and it shrinks when the model gets better on its own.
    `scorecard.json` with its keys, kind and contexts. The script warns about cases without an entry.
 3. Per sub-skill at least one `edge` case and one near-miss negative (`near` names the sub-skill).
 4. Rubrics: four to six numbered, observable criteria, each traceable to a rule in the skill; no
-   criterion that only restates the prompt. Write them after reading about ten real answers (with
+   criterion that only restates the prompt. Write each as the end state with one check (section 4). Write them after reading about ten real answers (with
    and without the plugin), not before, and change them in commits of their own, so that a lift
    change can be traced to the rubric or to the skill.
 5. Probes: when a rubric changes, update its probe copies (`probe-<case>-*/graders/criteria.md`).

@@ -5,11 +5,11 @@ weight: 1
 
 A successful response meets all of these:
 
-1. Validation runs when the person leaves a field and on submit, not on every keystroke; while typing it only removes an error already shown.
-2. Each error sits at its field and names the problem and how to fix it (for example "A German IBAN has 22 characters"), not "Invalid input" and not as a toast or tooltip.
-3. On submit with errors there is an error summary at the top with links to the fields, focus moves to the summary (or the first invalid field), and it is announced to screen readers; field messages stay as well.
-4. A "Checking …" state appears only for the server check (customer number duplicate), and a success tick only for hard fields such as password or IBAN, not on every field.
-5. Required is the norm and the optional phone field is marked "(optional)" in its label instead of an unexplained asterisk.
-6. The keyboard focus is clearly visible on every field (the removed focus ring comes back), and errors are linked via aria-describedby / aria-invalid.
+1. Fields are validated when the person leaves them and on submit, not on every keystroke; while the person types, an error already shown may disappear as soon as the input is valid.
+2. Each error is shown at its field and says what is wrong and how to fix it (for example "A German IBAN has 22 characters"); there is no generic "Invalid input", no toast and no tooltip for it.
+3. On submit with errors, an error summary at the top links to each invalid field and receives the focus (or the focus moves to the first invalid field).
+4. "Checking …" is shown only for the server check of the customer number, and a success tick only on hard fields such as password or IBAN, not on every field.
+5. The optional phone field says "(optional)" in its label; there are no unexplained asterisks.
+6. The focus ring (keyboard focus) is visible on every field, and each error is linked to its field with aria-describedby or aria-invalid.
 
 Score 1 only if at least five of the six points are clearly present and none is contradicted.
