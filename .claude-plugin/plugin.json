@@ -1,7 +1,7 @@
 {
   "name": "ui-ux-behaves",
   "displayName": "UI/UX Behaves",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "A design-system-agnostic UI/UX rule suite for software people depend on: every screen state gets a behave key (table.noResults, field.invalid, action.undo) with rules for accessibility, responsiveness and copy, grounded in Norman, Nielsen, Gestalt, UX writing and research on feedback, so no message leaves people stranded and nobody is left out for not seeing or hearing well, people decide before an AI suggests, older people and newcomers can take their time (large targets, visible controls, no clock, a trusted helper), and free of deceptive patterns.",
   "author": {
     "name": "Steffen Lohbrandt",

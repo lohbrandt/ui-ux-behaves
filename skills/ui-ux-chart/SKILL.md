@@ -29,7 +29,7 @@ design system mapping.
 | Key | Rule | Trap |
 |---|---|---|
 | `chart.loading` | Skeleton shaped like the chart, space reserved | The page jumps when the chart arrives |
-| `chart.empty` | Sentence saying what will appear here and from when ("No first consultations in this period yet"), changing the period as the way out | Empty axes without explanation |
+| `chart.empty` | Sentence saying what will appear here and from when ("No first consultations in this period yet"); changing the period as the way out where another period has data, otherwise (a new office) say when the first values will appear | Empty axes without explanation |
 | `chart.error` | Message with "Reload" where the chart would be; the rest of the page stays | Whole page turns red |
 | `chart.axis` | Numeric axis of bars and areas starts at 0, even steps, unit in the axis title, numbers formatted per locale | A truncated axis makes small differences look big |
 | `chart.legend` | Legend visible (bottom), at most two lines, then "Show more"; with a single series no legend, the heading is enough | Hidden legend, color without a name |
@@ -57,6 +57,8 @@ Required as for every container: `chart.loading`, `chart.empty`, `chart.error`; 
 - Data points reachable by keyboard, tooltip appears on focus; focus visible.
 - Data colors have at least 3:1 contrast against the background (WCAG 1.4.11); never color alone.
 - Motion (animation on load) respects reduced motion.
+- Loading, empty and error are announced politely without moving focus, and keep the chart's space on
+  narrow screens too.
 
 ## Responsive
 
