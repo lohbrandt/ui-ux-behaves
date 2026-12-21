@@ -5,10 +5,13 @@ weight: 1
 
 A successful response meets all of these:
 
-1. On saving over someone else's change, the app shows field by field what changed (theirs vs. mine) and lets the person decide; it never overwrites silently.
-2. Changes by others reload quietly without moving the page or overwriting what the person is typing; a hint appears only if it affects the person.
-3. When the shown state is old (for example left open overnight), a hint says so and offers "Reload".
-4. Messages name who changed what and when where possible, with a way out, and keep the person's own input.
-5. Hints are announced politely (live region) without stealing focus.
+1. Saving never silently overwrites a change someone else made in the meantime.
+2. Where both people changed the same field, the person sees theirs and their own value side by side and decides; changes to different fields may be combined, with a note.
+3. Changes by others appear without the page reloading as a whole and without moving the scroll position, focus or cursor.
+4. What the person is typing is never replaced by someone else's change.
+5. When the shown state may be old (for example left open overnight), the person is told before acting, with a way to get the current state (for example "Reload" or "Show changes").
+6. Messages name who changed what and when, where this is known.
+7. The person's own unsaved input is kept in every case (conflict, reload, update).
+8. Hints are announced politely (live region) without stealing focus.
 
-Score 1 only if at least four of the five points are clearly present and none is contradicted.
+Score 1 only if at least six of the eight points are clearly present and none is contradicted.

@@ -26,12 +26,12 @@ happened, why in plain words, what to do now, what is kept.
 | `status.success` | Inline or toast, never modal, nothing to confirm. A toast disappears on its own (≥ 10 s, pausable, closable); an in-place status may stay. Autosave needs no toast on top of its status | Success dialog with "OK" |
 | `status.warning` | Inline at the object, with a way out | Warning without an action |
 | `status.error` | Inline at the object, short title, detail with a way out; input stays | "An error has occurred" |
-| `status.live` | Others change the same record → data reloads quietly, hint only if it affects the user | Page jumps under the cursor |
+| `status.live` | Others change the same record → their changes appear in place, quietly: the page never reloads as a whole, scroll position, focus and cursor stay. The field being typed in and any unsaved input are never replaced; a note next to it says who changed it. Hint only if it affects the user; at most one polite announcement per batch | Page jumps under the cursor; typed text overwritten |
 | `notice.new` | A new notification raises the count on the bell; the count is part of the bell's accessible name ("Notifications, 3 unread") and is announced once, politely ("1 new notification"; several at once in one announcement). No toast per notification; the details wait in the bell's panel (`notice.panel`) | A toast per notification; red bell or badge as the only sign; assertive announcement or focus theft |
 | `notice.panel` | The bell opens a panel, not a page: the latest ten notifications, deadlines on top with a text tag, unread as a text tag; a row names subject, sender and time and leads to its target. "Mark all as read" and "Show all" (full list). On opening, focus goes to the panel heading; Escape closes and returns focus to the bell. Opening an entry marks it read and closes the panel. Full width on narrow screens | The bell navigates away from the current work; unread shown by colour or bold alone; focus stays behind the panel or is lost on closing |
 | `notice.due` | Open deadlines are additionally reminded once a day, after the first sign-in of the day, as a toast with the number and an action "View notifications" (opens `notice.panel`); remembered for the day, so reloads and navigation do not repeat it. Toast rules apply (polite, no focus theft, ≥ 10 s, pause on hover/focus, closable); calm wording | A modal "You have 3 open deadlines" with "OK" on every page load; reminder on every reload; deadline only visible in the bell |
-| `status.stale` | Shown state is old → hint + "Reload" | Silently working on an old state |
-| `status.conflict` | Show field by field what changed; never overwrite silently | Last write wins |
+| `status.stale` | Shown state may be old (open for hours, laptop woke up, back online) → check on return before the person acts; a hint says since when or what changed, with "Reload" (or "Show changes"); unsaved input stays | Silently working on an old state |
+| `status.conflict` | Never overwrite silently. Same field changed by both → theirs and mine side by side, with who and when; the person decides, their input stays. Different fields → combine and say so ("Saved, also includes 2 changes by A. Meyer") | Last write wins |
 | `status.offline` | Say what stays local and when it will be transferred; retry automatically | Data gone |
 | `status.tag` | Status as a tag with text, colour only in addition | Colour alone |
 | `signal.redundant` | **Never one sense alone.** Every signal that matters is visible on screen as text or a shape, at the object or in the bell. Sound, vibration and a screen flash are extra channels: each can be switched on or off per person in the personal settings, separately for incoming calls or messages, due deadlines and finished long tasks; remembered on the server. Defaults: on-screen always, vibration on where the device has it, sound off (masters group 5). Colour never carries meaning alone (text, icon or pattern too), and nothing is said only by motion. A call or message that rings also shows a visible, lasting notice until it is seen | A beep as the only sign that an upload finished; a ringing call with no visible notice; red or green as the only difference; vibration that cannot be switched off or on per kind |
@@ -60,7 +60,8 @@ default; who wants it faster switches it for themselves. Why and research:
 
 - Messages in a live region: `polite` for status and success, `assertive` only for errors that
   require immediate action. The region exists before the text.
-- Messages never take focus (no alert dialogs for hints).
+- Messages never take focus (no alert dialogs for hints). After a failed action of the person's own,
+  focus may stay on its button or move to "Try again"; it is never lost.
 - Self-dismissing messages: at least 10 s, pause on hover/focus, closable; errors never disappear by
   themselves.
 - Announce loading ("Loading") and set `aria-busy` on the area.
