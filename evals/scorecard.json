@@ -671,6 +671,47 @@
         "narrow"
       ]
     },
+    "time-undo-message": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "time.ownPace",
+        "action.undo",
+        "status.success"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "touch",
+        "narrow",
+        "screen-reader"
+      ]
+    },
+    "form-apply-draft": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "form.dirty",
+        "form.autosave"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "narrow"
+      ]
+    },
+    "form-blur-shift": {
+      "expect": "fire",
+      "skill": "ui-ux-form",
+      "keys": [
+        "field.invalid",
+        "touch.target"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "touch",
+        "narrow"
+      ]
+    },
     "neg-sql-query": {
       "expect": "silent",
       "kind": "negative"
