@@ -132,6 +132,28 @@ answers each case with and without them, and a judge model from another family g
 the case's rubric. It costs nothing but local compute and reports routing accuracy, pass rate and
 lift; the JSON file keeps every answer and the judge's reasons.
 
+### Tested models
+
+Measured on 2026-12-19 with `tools/agent_check.py` on one Apple M5 Max (48 GB), all local via
+Ollama, judge `gemma4:26b-mlx`, one vote per answer. "Picks the skill" covers all 55 cases where
+the suite should fire; "stays out" covers the 12 cases where it should not. The full cases are 10
+everyday cases (buttons, form validation, table states, date of birth, delete dialog, tabs with
+unsaved input, chart, offline, zoom, own pace).
+
+| Model (origin) | Picks the skill | Stays out | Full cases with skills | Without skills |
+|---|---|---|---|---|
+| `qwen3.8:27b` (China) | 55 / 55 | 12 / 12 | 9 / 9 passed | 3 / 8 passed |
+| `gpt-oss:20b` (USA) | 51 / 55 | 12 / 12 | not run | not run |
+| `glm-4.7-flash` (China) | 51 / 55 | 2 / 12 | no result: over 15 minutes per answer | not run |
+| `mistral:7b` (France) | 50 / 55 | 0 / 12 | 0 / 9 passed | not run |
+
+What this says: a model from about 20 to 27 billion parameters applies the rules well outside
+Claude. A 7-billion model picks the right skill but cannot hold the rule text: it repeats the
+steps from `AGENTS.md` and then builds what the rules rule out (an "Are you sure? Yes/No" dialog,
+a toast instead of a lasting confirmation). Small models also load the suite for unrelated tasks
+(SQL, Helm). One result missing in a row (a judge timeout) is left out of its count, so the
+numbers per row can differ. Small samples: treat them as a first signal, not a benchmark.
+
 ## Procedures
 
 Four procedures live as reference files in the entry skill (`skills/ui-ux/references/`), so every
