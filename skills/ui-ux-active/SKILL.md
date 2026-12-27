@@ -5,7 +5,9 @@ description: User-triggered actions. Use when a button, action, or menu item is 
   confirmation, undo, trash, warnings, or permissions are involved, when "Are you sure?"
   dialogs are flagged, or when an AI suggests a decision or value that people accept or reject, or when
   a relative, friend or carer helps someone with their account (helper access, acting on behalf,
-  shared passwords).
+  shared passwords), or when something is locked, restricted or switched off for safety, security,
+  privacy or rules (account lockout, read-only mode, app or device permissions, kiosk and company
+  devices, parental controls, maintenance mode).
 ---
 
 # Actions (active) and "Warn, but Recover"
@@ -114,6 +116,39 @@ can change the default. Sources in `../ui-ux/references/masters.md`, group 9.
 6. Given the person switched on "Show AI suggestions right away", suggestions appear immediately for
    them, also after reloading and on another device; for everyone else the default holds.
 
+## Protect the one thing at risk
+
+| Key | Rule | Trap |
+|---|---|---|
+| `protect.scoped` | **Protect exactly the one thing at risk, not the whole thing.** When something has to be locked, restricted or switched off (for safety, security, privacy, rules or because of a state), first name the risk, then choose the smallest scope that stops it: one action instead of the account, one field or section instead of the form, one record instead of the table, one permission instead of the app, "while in use" or "once" instead of forever, an extra check or a waiting time on the critical action instead of a ban. Everything else stays usable, above all the person's own data and the ways out (sign-in, help, export, contact). The locked part stays visible and says why, until when and how to get it back (`action.blocked`). Wrong passwords or PINs slow the guessing down (growing waits, a second check, a self-service way back), they never lock the person out until someone else unlocks them. A feature that needs a permission asks for it when that feature is used; the rest of the product works without it. Where a lock has to reach wider for a while (an attack in progress, a legal hold), the product says so and narrows it again as soon as the reason ends. The narrow protection is the default; a person or an admin can widen or loosen it deliberately and sees what that covers. The backend enforces the same scope; the interface only shows it | The whole account frozen because one payment failed; a whole record read-only because another person edits one field; an app that will not start without camera or contacts access it needs for one feature; "Locked after 3 wrong attempts, call IT"; a company policy that disables the whole phone when only the camera matters; maintenance mode for the entire product while one module is updated; parental controls as all or nothing; a sticker over the whole phone when only the camera had to be covered |
+
+**Why:** a Berlin club that does not want photos inside covers only the phone's camera with a
+sticker; the phone still unlocks and works (field observation, December 2026). Security that costs
+people more than it saves gets ignored or worked around (Adams and Sasse, UCL, CACM 1999; Herley,
+Microsoft Research, NSPW 2009). Grant only what a task needs, and make protection easy to accept,
+or people bypass it (Saltzer and Schroeder, MIT, Proceedings of the IEEE 1975: "least privilege",
+"psychological acceptability"). People decide per data type and per purpose, not all or nothing,
+and over 80 % wanted to block at least one single permission (Wijesekera et al., UC Berkeley and
+UBC, USENIX Security 2015). NIST SP 800-63B §5.2.2 limits failed sign-ins by rate limiting and
+asks for ways that keep the rightful person from being locked out. WCAG 2.2 success criterion 3.3.4
+puts extra protection on the submissions that carry legal, financial or data risk, not on every
+form. Apple's Stolen Device Protection adds Face ID and a waiting time only to a short list of
+critical changes (passwords, Apple Account) away from familiar places, while the rest of the phone
+works as usual.
+
+**Acceptance criteria** (adapt to the screen):
+
+1. Given a restriction, the specification names the risk and the one action, field, record or
+   permission it covers; everything outside that scope is usable as before.
+2. The restricted part stays visible, says why, until when and how to get it back, and offers a way
+   on (`action.blocked`).
+3. The person can always read and export their own data, get help and sign in, also while a
+   restriction is active.
+4. After repeated wrong sign-ins the waiting time grows and a second check or self-service reset is
+   offered; nobody is locked out until another person unlocks them.
+5. Given the reason for a wider lock ends, the scope narrows again without anyone having to ask.
+6. The backend rejects the restricted action with the same scope; the rest of the API keeps working.
+
 ## Help from a trusted person
 
 | Key | Rule | Trap |
@@ -149,11 +184,13 @@ person. Research: `../ui-ux/references/own-pace.md`.
 - [ ] Worst case protected in several layers?
 - [ ] Someone helps with the account: own sign-in for the helper, levels "See", "Prepare", "Act for
       me", visible trail, access the person can end at any time (`help.trustedPerson`)?
+- [ ] Something locked or restricted: does it cover only the one action, field or permission at
+      risk, and does the rest stay usable, with why, until when and a way back (`protect.scoped`)?
 - [ ] AI suggestion for a decision that matters: the person's own view first, the difference
       explained, accepting explicit and undoable, the default changeable (`ai.suggestion`)?
 
 Heuristics (`../ui-ux/references/masters.md`): H3 control and freedom, H5 error prevention,
-H9 a way out when blocked (`action.blocked`); group 9, people decide (`ai.suggestion`); group 10, at your own pace (`help.trustedPerson`).
+H9 a way out when blocked (`action.blocked`, `protect.scoped`); group 9, people decide (`ai.suggestion`); group 10, at your own pace (`help.trustedPerson`).
 
 Implementation: mapping of the keys in the design-system mapping
 (`../ui-ux/references/design-system-mapping.md`).

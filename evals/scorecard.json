@@ -945,6 +945,18 @@
         "narrow"
       ]
     },
+    "protect-scoped": {
+      "expect": "fire",
+      "skill": "ui-ux-active",
+      "keys": [
+        "protect.scoped"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "narrow",
+        "desktop"
+      ]
+    },
     "probe-view-zoom-gold": {
       "expect": "probe",
       "probe_of": "view-zoom",
