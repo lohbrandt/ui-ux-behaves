@@ -65,8 +65,9 @@ A help page never excuses a screen that cannot be used without it (entry skill, 
 ## Show progress, not only problems
 
 - **Show the work.** During longer operations, say what the system is doing in steps the person
-  understands ("Checking the entries … Creating the letter …"), not a bare spinner (H1). Never add
-  artificial delay to look busy.
+  understands ("Checking the entries … Creating the letter …"), not a bare spinner (H1); while a
+  page loads, a calmly moving skeleton, and percent done where it can be measured (`page.loading`).
+  Never add artificial delay to look busy.
 - **Mark small steps forward.** After each completed part of a long task, show what is done and what
   is left ("2 of 4 steps done"). A success message names the result and offers the next step
   (`action.success`).
