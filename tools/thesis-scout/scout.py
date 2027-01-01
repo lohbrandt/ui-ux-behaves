@@ -160,7 +160,7 @@ THESIS_RE = re.compile(r"\b(ph\.?\s?d|doctoral|dissertation|thesis)\b", re.I)
 
 def arxiv_url(query, n):
     words = " AND ".join(f"abs:{w}" for w in re.findall(r"[A-Za-z]{4,}", query)[:2])
-    sq = f"({words}) AND (co:thesis OR co:dissertation)"
+    sq = f"cat:cs.HC AND ({words}) AND (co:thesis OR co:dissertation)"  # HCI only, not physics
     return "http://export.arxiv.org/api/query?" + urllib.parse.urlencode(
         {"search_query": sq, "max_results": str(n), "sortBy": "relevance"})
 
@@ -193,7 +193,7 @@ def search_arxiv(query, n):
     return parse_arxiv(http_get(arxiv_url(query, n)), query)
 
 
-def gather(queries, limit, seen, api_key=None, per_query=5, use_arxiv=True, hci_only=True, log=print):
+def gather(queries, limit, seen, api_key=None, per_query=3, use_arxiv=True, hci_only=True, log=print):
     """Round-robin over the queries until `limit` new theses with a usable abstract are found."""
     found, ids = [], set(seen)
     for q in queries:
@@ -204,7 +204,7 @@ def gather(queries, limit, seen, api_key=None, per_query=5, use_arxiv=True, hci_
             log(f"  OpenAlex failed for '{q}': {err}")
         if use_arxiv:
             try:
-                batches.append(search_arxiv(q, 3))
+                batches.append(search_arxiv(q, 2))
             except (urllib.error.URLError, OSError, ET.ParseError) as err:
                 log(f"  arXiv failed for '{q}': {err}")
         new = 0
