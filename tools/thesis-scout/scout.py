@@ -50,11 +50,21 @@ from scorecard import _opener, ollama_base_url  # noqa: E402
 
 CATALOG = REPO / "skills/ui-ux/references/behave-catalog.md"
 USER_AGENT = "ui-ux-behaves-thesis-scout/0.1 (open-source research tool)"
-EFFECTS = ["supports", "extends", "contradicts", "new"]
+EFFECTS = ["supports", "extends", "contradicts", "new"]  # what the reader says; the compare step sets covered/extends/contradicts
 EVIDENCE = ["experiment", "field study", "survey or interviews", "literature review", "design or prototype", "opinion"]
 EVIDENCE_WEIGHT = {"experiment": 3, "field study": 3, "survey or interviews": 2, "literature review": 2,
                    "design or prototype": 1, "opinion": 0}
 MIN_QUOTE = 25
+STRONG = {"experiment", "field study", "survey or interviews", "literature review"}
+# Repositories that hold student work (bachelor, master), which OpenAlex also types as dissertation.
+STUDENT_HOSTS = ("theseus.fi", "essay.utwente.nl", "studentarbeten.chalmers.se", "odr.chalmers.se",
+                 "lup.lub.lu.se/student-papers", "repository.vu.lt")
+STUDENT_RE = re.compile(r"\b(master'?s?|bachelor'?s?|ms|msc|m\.sc|ba|bsc|student)\b.{0,20}\b(thesis|project)\b", re.I)
+
+
+def is_student_work(t):
+    return (any(h in (t.get("link") or "") for h in STUDENT_HOSTS)
+            or bool(STUDENT_RE.search(t.get("institution") or "")))
 
 
 # ---------------------------------------------------------------- catalog and state
@@ -243,7 +253,11 @@ def build_prompt(thesis, catalog):
         "For each finding give: key (one key from the list, or 'new' if no key fits), claim (one "
         "sentence: what the thesis found), quote (copied word for word from the abstract, at least "
         "one full clause), effect (supports / extends / contradicts the current rules, or new), "
-        "evidence (how the thesis got its result), proposal (one sentence: what the rule should "
+        "evidence (how the thesis got its result, strictly: 'experiment' only for a controlled "
+        "comparison with participants and a measured outcome; 'field study' for observed real use; "
+        "'survey or interviews' for questionnaires, interviews or qualitative user tests; "
+        "'literature review'; 'design or prototype' when something was built and not or only "
+        "informally tested; 'opinion' otherwise), proposal (one sentence: what the rule should "
         "say; a safe default, never a ban). At most 3 findings, best first. Also suggest up to 2 "
         "short search terms (2 or 3 words) for finding more theses like this one."
     )
@@ -297,6 +311,40 @@ def second_opinion(url, model, finding, thesis):
     return ollama_json(url, model, CHECK_SYSTEM, prompt, CHECK_SCHEMA)
 
 
+SKILLS = REPO / "skills"
+SKIP_FILES = {"behave-catalog.md", "design-system-mapping.md"}
+
+
+def rule_text(key, limit=2500):
+    """What the rules say today about a key: every line of the skills that names it, with the line
+    before and after (the catalog and the mapping template only list keys, so they are skipped)."""
+    parts = []
+    for path in sorted(SKILLS.rglob("*.md")):
+        if path.name in SKIP_FILES:
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if f"`{key}`" in line:
+                parts.append(f"[{path.relative_to(SKILLS)}] " + " ".join(l.strip() for l in lines[max(0, i - 1):i + 2]))
+    return "\n".join(dict.fromkeys(parts))[:limit]
+
+
+COMPARE_SYSTEM = ("You compare one research finding with what a UI/UX rule suite already says. Be strict: "
+                  "'covered' when the rules already say it in other words. Reply only with JSON.")
+COMPARE_SCHEMA = {"type": "object", "properties": {
+    "verdict": {"type": "string", "enum": ["covered", "extends", "contradicts", "unrelated"]},
+    "reason": {"type": "string"}}, "required": ["verdict", "reason"]}
+
+
+def compare_with_rules(url, model, finding, rules):
+    prompt = (f"What the rules say today about `{finding['key']}`:\n<<<\n{rules or '(nothing beyond the key name)'}\n>>>\n\n"
+              f"Finding from a thesis: {finding['claim']}\nProposed rule: {finding['proposal']}\n\n"
+              "Verdict: covered (the rules already say this), extends (adds something new that fits), "
+              "contradicts (the rules say the opposite), or unrelated (the finding does not concern this "
+              "key). Return {\"verdict\": ..., \"reason\": one sentence naming the rule line you compared}.")
+    return ollama_json(url, model, COMPARE_SYSTEM, prompt, COMPARE_SCHEMA)
+
+
 # ---------------------------------------------------------------- checks without a model
 
 def norm(text):
@@ -321,31 +369,55 @@ def check_finding(f, abstract, catalog):
     return None
 
 
-def score(f):
-    return EVIDENCE_WEIGHT.get(f["evidence"], 0) + (1 if f["effect"] in ("contradicts", "new") else 0)
+def score(f, t):
+    s = EVIDENCE_WEIGHT.get(f["evidence"], 0) + (2 if f["effect"] == "contradicts" else 1 if f["effect"] == "new" else 0)
+    if (f.get("second") or {}).get("carries") is False:
+        s -= 3
+    return s - (2 if t.get("student") else 0)
+
+
+def is_strong(f, t):
+    return (f["evidence"] in STRONG and (f.get("second") or {}).get("carries") is not False
+            and f["effect"] != "covered")
 
 
 # ---------------------------------------------------------------- report
 
+def finding_md(i, f, t):
+    notes = []
+    if t.get("student"):
+        notes.append("student work (bachelor/master), not a doctorate")
+    if "compare" in f and f["compare"].get("reason"):
+        notes.append(f"compared with the rules: {f['compare']['reason']}")
+    if "second" in f:
+        notes.append("second opinion: " + ("agrees" if f["second"].get("carries") else "DOUBTS")
+                     + f" ({f['second'].get('reason', '')})")
+    return [f"### {i}. `{f['key']}`: {f['effect']} ({f['evidence']})", "",
+            f"**Finding:** {f['claim']}", "",
+            f"**Proposal:** {f['proposal']}", "",
+            f"> {f['quote']}", "",
+            f"Source: [{t['title']}]({t['link']}), {t['author']}, {t['institution']}, {t['year']} ({t['source']})", ""] + \
+           [f"- {n}" for n in notes] + [""]
+
+
 def report_md(meta, kept, dropped, irrelevant, learned):
+    strong = [(f, t) for f, t in kept if is_strong(f, t) and not t.get("student")]
+    covered = [(f, t) for f, t in kept if f["effect"] == "covered"]
+    rest = [(f, t) for f, t in kept if (f, t) not in strong and (f, t) not in covered]
     lines = [f"# Thesis scout report {meta['started']}", "",
              f"Model `{meta['model']}`" + (f", second opinion `{meta['check_model']}`" if meta.get("check_model") else "")
-             + f". Theses read: {meta['read']}, relevant: {meta['relevant']}, findings kept: {len(kept)}, "
-             f"dropped by the checks: {len(dropped)}.", "",
+             + f". Theses read: {meta['read']}, relevant: {meta['relevant']}. Findings: {len(strong)} worth a "
+             f"look, {len(covered)} already in the rules, {len(rest)} weak; {len(dropped)} dropped by the checks.", "",
              "These are proposals only. Nothing in the skills was changed.", ""]
-    if kept:
-        lines += ["## Findings (strongest evidence first)", ""]
-    for i, (f, t) in enumerate(kept, 1):
-        second = ""
-        if "second" in f:
-            second = (" · second opinion: " + ("agrees" if f["second"].get("carries") else "DOUBTS")
-                      + f" ({f['second'].get('reason', '')})")
-        lines += [f"### {i}. `{f['key']}`: {f['effect']} ({f['evidence']})", "",
-                  f"**Finding:** {f['claim']}", "",
-                  f"**Proposal:** {f['proposal']}", "",
-                  f"> {f['quote']}", "",
-                  f"Source: [{t['title']}]({t['link']}), {t['author']}, {t['institution']}, {t['year']} "
-                  f"({t['source']}){second}", ""]
+    n = 0
+    for title, group in (("Worth a look (study-based, new for the rules, not doubted)", strong),
+                         ("Weak: prototype descriptions, student work or doubted", rest),
+                         ("Already in the rules (a source we could cite)", covered)):
+        if group:
+            lines += [f"## {title}", ""]
+            for f, t in group:
+                n += 1
+                lines += finding_md(n, f, t)
     if dropped:
         lines += ["## Dropped by the checks", ""]
         lines += [f"- {reason}: `{f.get('key')}` in \"{t['title'][:80]}\"" for f, t, reason in dropped]
@@ -414,6 +486,7 @@ def main(argv=None):
             except (urllib.error.URLError, OSError, ValueError, KeyError) as err:
                 print(f"  model failed: {err}")
                 continue  # not marked as seen, so the next run tries again
+            t["student"] = is_student_work(t)
             seen[t["id"]] = {"title": t["title"], "run": started}
             read += 1
             log.write(json.dumps({"thesis": t["id"], "answer": ans}, ensure_ascii=False) + "\n")
@@ -425,20 +498,34 @@ def main(argv=None):
                 if reason:
                     dropped.append((f, t, reason))
                     continue
+                if f["key"] != "new":
+                    try:
+                        cmp_ = compare_with_rules(url, args.model, f, rule_text(f["key"]))
+                        f["compare"] = cmp_
+                        if cmp_.get("verdict") == "unrelated":
+                            dropped.append((f, t, "does not concern this key"))
+                            continue
+                        if cmp_.get("verdict") in ("covered", "extends", "contradicts"):
+                            f["effect"] = cmp_["verdict"]
+                    except (urllib.error.URLError, OSError, ValueError, KeyError) as err:
+                        f["compare"] = {"verdict": None, "reason": f"compare failed: {err}"}
                 if args.check_model:
                     try:
                         f["second"] = second_opinion(url, args.check_model, f, t)
                     except (urllib.error.URLError, OSError, ValueError, KeyError) as err:
                         f["second"] = {"carries": None, "reason": f"check failed: {err}"}
                 kept.append((f, t))
-            new_q += [q.strip() for q in ans.get("new_queries", []) if 3 <= len(q.strip()) <= 80]
+            # Learn search terms only from theses that gave a strong finding, so the scout grows
+            # toward good research and does not drift with every side topic.
+            if any(is_strong(f, t) for f, tt in kept if tt is t):
+                new_q += [q.strip() for q in ans.get("new_queries", []) if 3 <= len(q.strip()) <= 80]
     save_seen(state, seen)
 
     learned = []
     if not args.no_grow:
         known = {q.lower() for q in queries}
         for q in new_q:
-            if q.lower() not in known and len(learned) < 10:
+            if q.lower() not in known and len(learned) < 5:
                 known.add(q.lower())
                 learned.append(q)
         if learned:
@@ -446,7 +533,7 @@ def main(argv=None):
             with learned_file.open("a", encoding="utf-8") as fh:
                 fh.write("".join(q + "\n" for q in learned))
 
-    kept.sort(key=lambda ft: -score(ft[0]))
+    kept.sort(key=lambda ft: -score(*ft))
     meta = {"started": started, "model": args.model, "check_model": args.check_model,
             "read": read, "relevant": read - len(irrelevant)}
     report = report_md(meta, kept, dropped, irrelevant, learned)

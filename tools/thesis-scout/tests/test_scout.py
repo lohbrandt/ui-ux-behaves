@@ -82,11 +82,26 @@ class QuoteCheck(unittest.TestCase):
         self.assertIsNone(scout.check_finding(self.f(key="new"), ABSTRACT, self.cat))
 
 
+class RoundTwo(unittest.TestCase):
+    def test_rule_text_finds_current_rule(self):
+        self.assertIn("undo", scout.rule_text("action.undo").lower())
+        self.assertNotIn("behave-catalog", scout.rule_text("action.undo"))
+
+    def test_student_work(self):
+        self.assertTrue(scout.is_student_work({"link": "https://www.theseus.fi/handle/1", "institution": ""}))
+        self.assertTrue(scout.is_student_work({"link": "http://arxiv.org/abs/1", "institution": "MS in HI thesis, 2019"}))
+        self.assertTrue(scout.is_student_work({"link": "x", "institution": "Master's thesis"}))
+        self.assertFalse(scout.is_student_work({"link": "https://trepo.tuni.fi/handle/1", "institution": "Tampere University"}))
+        self.assertFalse(scout.is_student_work({"link": "http://arxiv.org/abs/2", "institution": "PhD thesis, TU Example"}))
+
+
 class FakeOllama(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if body["model"] == "checker":
             ans = {"carries": True, "reason": "ok"}
+        elif body["messages"][0]["content"] == scout.COMPARE_SYSTEM:
+            ans = {"verdict": "extends", "reason": "rule says validate on submit only"}
         else:
             ans = {"relevant": True, "why": "forms", "new_queries": ["validation timing forms"], "findings": [
                 {"key": "field.invalid", "claim": "Validate on leaving the field.", "effect": "supports",
@@ -119,6 +134,8 @@ class FullRun(unittest.TestCase):
             self.assertEqual(scout.main(args), 0)
             report = next((d / "runs").glob("*/report.md")).read_text()
             self.assertIn("Validate on leaving the field.", report)
+            self.assertIn("Worth a look", report)
+            self.assertIn("`field.invalid`: extends (experiment)", report)
             self.assertIn("quote not in abstract", report)
             self.assertNotIn("### 2.", report)
             self.assertIn("W9", json.loads((d / "st/seen.json").read_text()))
