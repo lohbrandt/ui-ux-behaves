@@ -95,6 +95,7 @@ changing the rules.
 | `action.failed` | | |
 | `ai.suggestion` | | |
 | `help.trustedPerson` | | |
+| `protect.scoped` | | |
 | `tab.selected` | | |
 | `tab.route` | | |
 | `tab.dirty` | | |

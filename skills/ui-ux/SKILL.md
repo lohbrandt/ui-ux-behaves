@@ -16,6 +16,9 @@ time, their understanding, their control and their dignity.
 
 - The person decides, the software suggests: safe defaults that each person can switch, never a
   ban and never a trick.
+- Protect exactly the one thing at risk, not the whole thing: lock the single action, field or
+  permission that carries the risk and leave everything else usable (`protect.scoped`,
+  `ui-ux-active`).
 - A screen is done when people can use it, not when a metric rises. Clicks, revenue or delivery
   speed never justify pressure, confusion or leaving someone out.
 - Preventing and explaining errors is the system's job; an error is never the person's fault.

@@ -101,6 +101,7 @@ dismissed; dismissed hints go to `hint.collect` (context of the page), notificat
 | `action.failed` | recovery | error | on-submit | ui-ux-active |
 | `ai.suggestion` | interact | info | on-input | ui-ux-active |
 | `help.trustedPerson` | interact | info | on-input | ui-ux-active |
+| `protect.scoped` | idle | blocked | — | ui-ux-active |
 | `tab.selected` | interact | — | on-input | ui-ux-tabs |
 | `tab.route` | interact | — | on-input | ui-ux-tabs |
 | `tab.dirty` | interact | warning | on-input | ui-ux-tabs |
