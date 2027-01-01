@@ -62,9 +62,17 @@ STUDENT_HOSTS = ("theseus.fi", "essay.utwente.nl", "studentarbeten.chalmers.se",
 STUDENT_RE = re.compile(r"\b(master'?s?|bachelor'?s?|ms|msc|m\.sc|ba|bsc|student)\b.{0,20}\b(thesis|project)\b", re.I)
 
 
+# A degree that is not a doctorate, written after the author's name ("Mika (B.Sc.) Hanke") or in
+# the file name of the link (".../Jones_MASc_F2026.pdf").
+AUTHOR_DEGREE_RE = re.compile(r"\(\s*(b|m)\.?\s?(sc|a|eng|a\.?sc|ed)\.?\s*\)", re.I)
+LINK_DEGREE_RE = re.compile(r"[_/.-](masc|msc|bsc|meng|beng|mba|masters?|bachelors?)[_./-]", re.I)
+
+
 def is_student_work(t):
     return (any(h in (t.get("link") or "") for h in STUDENT_HOSTS)
-            or bool(STUDENT_RE.search(t.get("institution") or "")))
+            or bool(STUDENT_RE.search(t.get("institution") or ""))
+            or bool(AUTHOR_DEGREE_RE.search(t.get("author") or ""))
+            or bool(LINK_DEGREE_RE.search(t.get("link") or "")))
 
 
 # ---------------------------------------------------------------- catalog and state

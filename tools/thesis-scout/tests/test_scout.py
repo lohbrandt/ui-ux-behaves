@@ -93,6 +93,11 @@ class RoundTwo(unittest.TestCase):
         self.assertTrue(scout.is_student_work({"link": "x", "institution": "Master's thesis"}))
         self.assertFalse(scout.is_student_work({"link": "https://trepo.tuni.fi/handle/1", "institution": "Tampere University"}))
         self.assertFalse(scout.is_student_work({"link": "http://arxiv.org/abs/2", "institution": "PhD thesis, TU Example"}))
+        # degree only in the author's name or in the file name of the link (round 3)
+        self.assertTrue(scout.is_student_work({"link": "https://libdoc.whz.de/x", "institution": "WHZ", "author": "Mika (B.Sc.) Hanke"}))
+        self.assertTrue(scout.is_student_work({"link": "https://spectrum.library.concordia.ca/id/eprint/1/6/Jones_MASc_F2026.pdf", "institution": "Concordia", "author": "Z. Jones"}))
+        self.assertFalse(scout.is_student_work({"link": "https://doi.org/10.17918/00010606", "institution": "Drexel University", "author": "Quynh Thi Khuc"}))
+        self.assertFalse(scout.is_student_work({"link": "https://x.org/Smith_PhD_2020.pdf", "institution": "U", "author": "A. (Alex) Smith"}))
 
 
 class FakeOllama(BaseHTTPRequestHandler):
