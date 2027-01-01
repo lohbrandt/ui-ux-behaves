@@ -1,0 +1,22 @@
+# Seed search terms for the thesis scout, one per line, 2 or 3 words (all must occur in title or
+# abstract). Lines starting with # are ignored. Learned terms go to state/queries-learned.txt.
+form validation
+error messages
+forms usability
+undo
+confirmation dialog
+data tables
+screen reader
+older adults interface
+notifications interruption
+waiting time progress
+date input
+dark patterns
+cognitive accessibility
+automation trust
+accessible visualization
+deaf captions
+low vision
+dialog usability
+Benutzeroberfläche
+Barrierefreiheit

@@ -104,7 +104,7 @@ stray runs fail it.
 
 Contexts are the situations the rules promise to handle: `desktop`, `narrow`, `keyboard`,
 `screen-reader`, `reduced-motion`, `zoom`, `touch`. Since 1.14.0 every one of the 112 keys has at
-least one positive case (59 cases over all nine sub-skills, 47 % of them edge cases). One case may
+least one positive case (62 cases over all nine sub-skills, 50 % of them edge cases). One case may
 test several related keys (for example `table.loading`, `table.empty`, `table.noResults` and
 `table.loadError` together); a case that bundles keys still scores as one pass or fail.
 

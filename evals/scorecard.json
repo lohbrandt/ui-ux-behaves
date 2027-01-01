@@ -974,6 +974,44 @@
       "probe_of": "view-zoom",
       "probe": "trivial",
       "skill": "ui-ux"
+    },
+    "page-loading-wait": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "page.loading"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "reduced-motion"
+      ]
+    },
+    "hint-expertise": {
+      "expect": "fire",
+      "skill": "ui-ux-passive",
+      "keys": [
+        "page.hint",
+        "hint.collect"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "desktop",
+        "keyboard"
+      ]
+    },
+    "adapt-offered": {
+      "expect": "fire",
+      "skill": "ui-ux",
+      "keys": [
+        "change.familiar",
+        "touch.target"
+      ],
+      "kind": "edge",
+      "contexts": [
+        "touch",
+        "reduced-motion"
+      ]
     }
   },
   "contexts": [
